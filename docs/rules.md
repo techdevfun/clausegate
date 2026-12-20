@@ -71,18 +71,32 @@ license ...", "X shall receive no rights ...", "X may not use
 ...", "use by X is prohibited/unlicensed", "the following parties
 are not licensed/denied a license: X", "not permitted users: X")
 and as object ("this license does not cover X", "licensed to all
-users other than X"). The authorization-negation frame ("not
-authorized to train/crawl/use commercially ...") is shared across
-the AI, crawl, and noncommercial rules; field-of-use frames cover
-"restricted to <field/institution>", "solely/only for <purpose>",
-and "only <user class> may use ..."; noncommercial frames cover
-commercial exploitation, for-profit/revenue use, and a paid or
-commercial license being required for production or commercial
-use in either word order; a text-and-data-mining or AI-training
-rights reservation ("all rights ... are expressly reserved",
-"TDM opt-out") flags as an AI restriction. Generic subjects are
-not parties: GPL's "You may not propagate or modify a covered
-work ..." stays CLEAR.
+users other than X", "X shall not be a licensee", "X may not
+exercise any rights under this license", "X has no right to use
+...", "the following entities shall not use this software: X").
+The prohibition frame is shared across every rule instead of
+being a per-rule verb list: modal-not, not-permitted/allowed/
+authorized, the covenant frame ("you agree/covenant/undertake/
+promise not to train/crawl/use commercially/compete ..."), the
+negated-permit frame ("this license does not permit/allow/
+authorize commercial use", "nothing herein permits crawling"),
+and refrain-from ("shall refrain from training ...") all combine
+with each rule's object. Field-of-use frames cover "restricted
+to <field/institution>", "solely/only for <purpose>", "only
+<user class> may use ...", the passive "may/can only be used
+by/for ...", "only within your organization", and "internal
+business purposes only"; noncommercial frames cover commercial
+exploitation, use in a commercial product/setting/context,
+sell/charge-a-fee bans, for-profit/revenue use, and a license or
+bare subscription being required for production or commercial
+use in either word order; source-available frames cover the
+bare subscription gate and deploy/deployment-to-production
+bans; a text-and-data-mining or AI-training rights reservation
+("all rights ... are expressly reserved", "TDM opt-out") flags
+as an AI restriction, as do plain "training on this code is not
+allowed" and "no part of this software may be used as training
+data". Generic subjects are not parties: GPL's "You may not
+propagate or modify a covered work ..." stays CLEAR.
 
 Verbatim standard licenses stay CLEAR: the full MIT, Apache-2.0
 (including the patent-termination clause), BSD-2-Clause, GPL-2.0,
@@ -90,8 +104,11 @@ GPL-3.0, LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts are pinned
 in `test/fixtures/licenses/` and scanned by the test suite.
 Standard clauses ("AS IS", without warranty, patent termination,
 trademark and patent-portfolio carve-outs) and benign double
-negations ("nothing in this license prohibits/excludes ...",
-"does not prohibit ...") and explicit permissions to compete
+negations ("nothing in this license prohibits/forbids ...",
+"does not forbid ...", "nothing herein shall be construed to
+prohibit ...", "nothing stops you from offering a competing
+service", "not restricted/limited to academic use") and explicit
+permissions to compete
 ("you may build products that compete with us") are stripped at
 clause level before patterns run,
 so a bespoke restriction on the same line or in the same

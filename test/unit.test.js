@@ -1151,3 +1151,372 @@ test("double-negation permission does not hide a later real exclusion", () => {
     ).includes("no-competing-use"),
   );
 });
+
+// Round 4: covenant / negated-permit / passive-only / subscription
+// frames. FRAME4_CASES are the standard phrasings a verb-frame
+// scanner must not miss; the VARIANT4 tables below are worded
+// independently of any review list, at least ten per family.
+const FRAME4_CASES = [
+  [
+    "excluded-party",
+    "Northwind Model Labs shall not be a licensee under this agreement.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs may not exercise any rights under this license.",
+  ],
+  ["excluded-party", "Northwind Model Labs has no right to use this software."],
+  [
+    "excluded-party",
+    "The following entities shall not use this software:\n- Northwind Model Labs\n- Globex Corporation",
+  ],
+  ["ai-training-ban", "You agree not to use this software for AI training."],
+  ["crawl-ban", "You agree not to crawl or scrape this site."],
+  ["noncommercial", "You agree not to use this software commercially."],
+  [
+    "field-of-use",
+    "You agree not to use this software except for research purposes.",
+  ],
+  ["excluded-party", "Northwind Model Labs agrees not to use this software."],
+  ["noncommercial", "This license does not permit commercial use."],
+  ["noncommercial", "This license does not allow commercial use."],
+  ["noncommercial", "This license does not authorize commercial use."],
+  ["noncommercial", "Use in a commercial product is prohibited."],
+  ["noncommercial", "Use in commercial products is not permitted."],
+  ["noncommercial", "Use in a commercial setting is prohibited."],
+  ["noncommercial", "You may not sell this software or charge for its use."],
+  ["noncommercial", "Selling this software is prohibited."],
+  ["noncommercial", "You may not charge a fee for this software."],
+  [
+    "field-of-use",
+    "This software may only be used by universities and research institutes.",
+  ],
+  ["field-of-use", "This software may only be used by students."],
+  ["field-of-use", "This software can only be used for research."],
+  ["field-of-use", "You may use this software only within your organization."],
+  ["field-of-use", "This grant is for internal business purposes only."],
+  ["source-available", "A subscription is required for production use."],
+  ["source-available", "A subscription is required for commercial use."],
+  ["source-available", "Production use requires a subscription."],
+  [
+    "source-available",
+    "You may view the source code but may not deploy it in production.",
+  ],
+  ["source-available", "You may not deploy this software to production."],
+  [
+    "source-available",
+    "Deployment to production is prohibited without a commercial license.",
+  ],
+  ["source-available", "Production deployment requires a paid subscription."],
+  ["ai-training-ban", "Training on this code is not allowed."],
+  ["ai-training-ban", "No part of this software may be used as training data."],
+  ["ai-training-ban", "You shall refrain from training models on this code."],
+  [
+    "excluded-party",
+    "This software must not be made available to Northwind Model Labs.",
+  ],
+  [
+    "noncommercial",
+    "For commercial use, contact us to purchase a commercial license.",
+  ],
+];
+
+for (const [rule, phrasing] of FRAME4_CASES) {
+  test(`frame4 case ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("party is extracted from licensee, exercise-rights, no-right, covenant and list frames", () => {
+  for (const phrasing of [
+    "Northwind Model Labs shall not be a licensee under this agreement.",
+    "Northwind Model Labs may not exercise any rights under this license.",
+    "Northwind Model Labs has no right to use this software.",
+    "Northwind Model Labs agrees not to use this software.",
+    "The following entities shall not use this software:\n- Northwind Model Labs\n- Globex Corporation",
+    "This software must not be made available to Northwind Model Labs.",
+  ]) {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.equal(found[0].rule, "excluded-party", phrasing);
+    assert.equal(found[0].party, "Northwind Model Labs", phrasing);
+    assert.equal(verdictOf(found), "EXCLUDED", phrasing);
+  }
+});
+
+const VARIANT4_EXCLUDED = [
+  "Globex Corporation will not be a licensee under these terms.",
+  "Umbrella Group shall not exercise the rights granted herein.",
+  "Acme Holdings may not exercise any rights in the software.",
+  "Initech has no right to access the repository or its releases.",
+  "Northwind Model Labs and its affiliates have no rights under this license.",
+  "Globex Inc. has no license to use the library.",
+  "The following organizations may not access this software:\n- Northwind Model Labs",
+  "The following parties must not copy or distribute the code:\nNorthwind Model Labs",
+  "Entities that shall not use this software: Northwind Model Labs, Globex Inc.",
+  "Umbrella Group covenants not to use the toolkit.",
+  "Acme Holdings shall refrain from using the software.",
+  "This license does not permit Northwind Model Labs to use the code.",
+  "Nothing herein allows Globex Corporation to access the source.",
+  "The library shall not be made available to Initech.",
+];
+
+for (const phrasing of VARIANT4_EXCLUDED) {
+  test(`variant4 excluded: ${phrasing.slice(0, 52)}`, () => {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.ok(
+      found.some((f) => f.rule === "excluded-party"),
+      phrasing,
+    );
+    assert.equal(verdictOf(found), "EXCLUDED", phrasing);
+  });
+}
+
+// The covenant frame is one frame for every rule: agree, covenant,
+// undertake and promise, in the not-to, to-not and that-you-will-not
+// shapes, combined with each rule's object.
+const VARIANT4_COVENANT = [
+  [
+    "ai-training-ban",
+    "By downloading, you covenant not to train any model on this corpus.",
+  ],
+  [
+    "ai-training-ban",
+    "The licensee undertakes not to fine-tune language models with this data.",
+  ],
+  [
+    "ai-training-ban",
+    "You promise not to include this code in a training dataset.",
+  ],
+  ["crawl-ban", "You covenant not to scrape the package index."],
+  ["crawl-ban", "Licensees undertake not to harvest content from this site."],
+  ["crawl-ban", "You agree to not crawl this repository with automated tools."],
+  [
+    "noncommercial",
+    "You covenant not to exploit this work for commercial gain.",
+  ],
+  [
+    "noncommercial",
+    "The licensee promises not to sell copies of this library.",
+  ],
+  [
+    "field-of-use",
+    "You agree that you will not use the toolkit outside a classroom.",
+  ],
+  [
+    "field-of-use",
+    "You undertake not to use this software other than for evaluation.",
+  ],
+  ["no-competing-use", "You covenant not to compete with the Licensor."],
+  [
+    "no-competing-use",
+    "The licensee agrees not to offer a rival service built on this code.",
+  ],
+  ["source-available", "You agree not to deploy this service in production."],
+];
+
+for (const [rule, phrasing] of VARIANT4_COVENANT) {
+  test(`variant4 covenant ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+// The negated-permit frame is likewise shared: does-not-permit,
+// does-not-allow, does-not-authorize and nothing-herein-permits
+// over each rule's object.
+const VARIANT4_NEGPERMIT = [
+  [
+    "ai-training-ban",
+    "This grant does not permit training on the enclosed corpus.",
+  ],
+  [
+    "ai-training-ban",
+    "Nothing herein allows fine-tuning of models with this code.",
+  ],
+  [
+    "ai-training-ban",
+    "This license does not authorize use of the data for machine learning.",
+  ],
+  ["crawl-ban", "This license does not allow crawling of the project site."],
+  [
+    "crawl-ban",
+    "Nothing in this agreement permits scraping the documentation.",
+  ],
+  ["noncommercial", "This grant does not permit use in a commercial product."],
+  ["noncommercial", "Nothing herein authorizes selling this software."],
+  [
+    "field-of-use",
+    "This license does not permit use outside academic settings.",
+  ],
+  ["field-of-use", "This grant does not allow use in healthcare applications."],
+  [
+    "no-competing-use",
+    "This license does not permit competing with the Licensor.",
+  ],
+  [
+    "no-competing-use",
+    "Nothing herein permits you to offer a competing service.",
+  ],
+  [
+    "source-available",
+    "This license does not permit deployment to production.",
+  ],
+];
+
+for (const [rule, phrasing] of VARIANT4_NEGPERMIT) {
+  test(`variant4 negated-permit ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const VARIANT4_NONCOMMERCIAL_FIELD_SOURCE_AI = [
+  [
+    "noncommercial",
+    "Use in a commercial context is forbidden under these terms.",
+  ],
+  [
+    "noncommercial",
+    "Inclusion in commercial environments is not allowed; use in a commercial environment is prohibited.",
+  ],
+  [
+    "noncommercial",
+    "You shall not resell this library or charge users for access to it.",
+  ],
+  ["noncommercial", "Sale of this software is not permitted."],
+  [
+    "noncommercial",
+    "Charging a fee for access to this software is prohibited.",
+  ],
+  ["field-of-use", "The toolkit shall be used only by accredited hospitals."],
+  ["field-of-use", "This dataset is only to be used for teaching."],
+  ["field-of-use", "The library can only be used within your company."],
+  ["field-of-use", "Licensed for internal company use only."],
+  [
+    "field-of-use",
+    "Use within your organization only is permitted under this grant.",
+  ],
+  ["source-available", "Commercial deployment requires a subscription."],
+  [
+    "source-available",
+    "A subscription is required to use this software in production.",
+  ],
+  [
+    "source-available",
+    "The code may not be deployed in production environments.",
+  ],
+  [
+    "source-available",
+    "Deployment in production is not permitted under the free tier.",
+  ],
+  ["ai-training-ban", "Training on this dataset is forbidden."],
+  [
+    "ai-training-ban",
+    "No part of this code may be included in a training dataset.",
+  ],
+  ["ai-training-ban", "Use of this corpus as training data is prohibited."],
+];
+
+for (const [rule, phrasing] of VARIANT4_NONCOMMERCIAL_FIELD_SOURCE_AI) {
+  test(`variant4 object ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME4_CLEAR = [
+  // Double negations over forbid / construed / stops / restricted-to
+  // are permissions, not bans.
+  "This license does not forbid training AI models.",
+  "Nothing in this license forbids crawling.",
+  "Nothing herein shall be construed to prohibit crawling or scraping.",
+  "Nothing stops you from offering a competing service.",
+  "Use is not restricted to academic purposes; any use is permitted.",
+  "This software is not restricted to research use.",
+  "This license does not forbid commercial use.",
+  "Nothing herein forbids commercial use or training.",
+  "This license shall not be construed to prohibit competing products.",
+  "You are not prohibited from offering a competing service.",
+  "No provision of this license bars commercial use.",
+  // Permissions that share vocabulary with the new frames.
+  "You may sell copies of this software and charge a fee for support.",
+  "You may charge a fee for warranty and support services.",
+  "A subscription is required for priority support and training sessions.",
+  "You may deploy this software to production.",
+  "Training materials and documentation are provided for new users.",
+  "This software may be used by anyone, for any purpose, including commercial purposes.",
+  "Contact us to purchase support or training for your team.",
+];
+
+for (const phrasing of FRAME4_CLEAR) {
+  test(`frame4 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
+
+test("double-negation permission does not hide a later real ban", () => {
+  assert.ok(
+    rules(
+      "Nothing herein forbids crawling, but commercial use is prohibited.",
+    ).includes("noncommercial"),
+  );
+  assert.ok(
+    rules(
+      "Use is not restricted to academic purposes, but Northwind Model Labs shall not be a licensee.",
+    ).includes("excluded-party"),
+  );
+  // The asymmetry: does-not-prohibit is a permission, does-not-
+  // permit is a ban, in the same sentence shape.
+  assert.deepEqual(rules("This license does not prohibit commercial use."), []);
+  assert.ok(
+    rules("This license does not permit commercial use.").includes(
+      "noncommercial",
+    ),
+  );
+});
+
+const VARIANT4_EXTRA = [
+  [
+    "excluded-party",
+    "Globex Corporation shall not be granted a license under these terms.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs's use of this software is not authorized.",
+  ],
+  ["field-of-use", "This archive may only be accessed by enrolled students."],
+  [
+    "field-of-use",
+    "Copies shall be distributed only to non-profit organizations.",
+  ],
+  ["noncommercial", "You may not charge for access to the hosted toolkit."],
+  [
+    "source-available",
+    "You agree not to offer this software as a hosted service.",
+  ],
+  [
+    "source-available",
+    "This license does not permit production use of the library.",
+  ],
+  ["source-available", "You may not run this software in production."],
+  ["source-available", "Production access requires a subscription."],
+  ["crawl-ban", "The licensee agrees that it will not scrape the registry."],
+];
+
+for (const [rule, phrasing] of VARIANT4_EXTRA) {
+  test(`variant4 extra ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame4 clear: trademark and legal-compliance carve-outs", () => {
+  assert.deepEqual(
+    rules(
+      "This license does not permit use of the trademarks for endorsement.",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    rules(
+      "You agree not to use the trade names of the Licensor to endorse products.",
+    ),
+    [],
+  );
+});

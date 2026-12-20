@@ -99,9 +99,17 @@ it starts on. Full verbatim MIT, Apache-2.0 (including the
 patent-termination clause), BSD-2-Clause, GPL-2.0, GPL-3.0,
 LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts stay CLEAR; the
 complete license texts are pinned as fixtures in
-`test/fixtures/licenses/` and scanned by the test suite. Standard
+`test/fixtures/licenses/` and scanned by the test suite. The prohibition frame is shared across rules: modal-not, the
+covenant frame ("you agree/covenant/undertake not to train, crawl,
+or use commercially"), the negated-permit frame ("this license
+does not permit/allow/authorize commercial use", "nothing herein
+permits crawling"), and refrain-from all combine with each rule's
+object, alongside passive field frames ("may only be used by
+students"), bare subscription and deploy-to-production gates, and
+sell/charge bans. Standard
 clauses and benign double negations ("nothing in this license
-prohibits/excludes ...") and explicit permissions ("you may build
+prohibits/forbids ...", "does not forbid ...", "not restricted
+to academic use") and explicit permissions ("you may build
 products that compete with us") are stripped at clause level, so a bespoke
 restriction sharing a line or paragraph with "AS IS" or warranty
 language is still reported, and a trademark carve-out is not

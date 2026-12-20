@@ -118,6 +118,29 @@ function extractParty(line: string): string | undefined {
       String.raw`\b(?:[Pp]arties|[Ee]ntities|[Oo]rganizations|[Oo]rganisations|[Cc]ompanies)(?: listed below| named below)? (?:are|is) (?:not permitted users?|not authori[sz]ed users?|denied a licen[cs]e|denied access|ineligible)\b[^:]{0,60}:\s*-?\s*` +
         name,
     ),
+    // List frame with a prohibition verb: "The following
+    // entities shall/may/must not use this software: - X"
+    new RegExp(
+      String.raw`\b[Ff]ollowing (?:parties|entities|organizations|organisations|companies|persons|users) (?:shall|may|must|will) not (?:use|access|copy|distribute|download|install|run|exercise|be licen[cs]ees?)\b[^:]{0,80}:\s*-?\s*` +
+        name,
+    ),
+    new RegExp(
+      String.raw`\b(?:[Pp]arties|[Ee]ntities|[Oo]rganizations|[Oo]rganisations|[Cc]ompanies|[Pp]ersons|[Uu]sers) (?:that|who) (?:shall|may|must|will) not (?:use|access|copy|distribute)\b[^:]{0,80}:\s*-?\s*` +
+        name,
+    ),
+    // "must not be made available to Northwind ..."
+    new RegExp(String.raw`\bnot be made available to\s+` + name),
+    // Negated-permit object: "does not permit Northwind to use"
+    new RegExp(
+      String.raw`\b(?:[Dd]oes|do|shall|will) not (?:permit|allow|authori[sz]e)\s+` +
+        name +
+        String.raw` to (?:use|access|copy|distribute)`,
+    ),
+    new RegExp(
+      String.raw`\b[Nn]othing (?:herein|in this (?:licen[cs]e|agreement|document)) (?:permits|allows|authori[sz]es)\s+` +
+        name +
+        String.raw` to (?:use|access|copy|distribute)`,
+    ),
     // Label lists: "denied a license: - X", "not permitted
     // users: X", "ineligible parties: X".
     new RegExp(
@@ -155,7 +178,7 @@ function extractParty(line: string): string | undefined {
     // Subject frames: "<Party> is not eligible / is barred from /
     // may not use / is not covered by / is not a licensee ..."
     // and "<Party> and its affiliates are excluded from ..."
-    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives no (?:rights|licen[cs]e|permission|grant))/,
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives no (?:rights|licen[cs]e|permission|grant)|(?:shall|will|must|may) not be an? (?:licen[cs]ee|permitted user|authori[sz]ed user)|(?:may|shall|must|will) not exercise (?:any|the|all) (?:of the )?rights?|(?:has|have) no (?:right|rights|licen[cs]e|permission) (?:to|under|in)|(?:agrees|covenants|undertakes|promises) not to (?:use|access|copy|distribute)|(?:shall|will|must) refrain from (?:using|accessing|copying|distributing))/,
     // Denial subject not at the sentence start: "Under these
     // terms, Northwind Model Labs is ineligible for a license."
     // Generic subjects are filtered after the match.
@@ -202,7 +225,7 @@ function matchingRules(text: string): string[] {
     // mention of training in a grant does not flag.
     if (rule.id === "ai-training-ban") {
       const prohibits =
-        /(do not|may not|must not|shall not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|no authori[sz]ation|not be used|not for use in|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|rights?\b[^.]{0,80}\breserved\b|reserv\w*[^.]{0,30}rights\b|without (prior )?(written )?permission|excluded|banned)/i.test(
+        /(do not|may not|must not|shall not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|no authori[sz]ation|not be used|not for use in|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|rights?\b[^.]{0,80}\breserved\b|reserv\w*[^.]{0,30}rights\b|without (prior )?(written )?permission|excluded|banned|(?:agree|agrees|covenant|covenants|undertake|undertakes|promise|promises) (?:not to|to not)|(?:does|do|shall|will) not (?:permit|allow|authori[sz]e)|nothing (?:herein|in this (?:licen[cs]e|agreement|document)) (?:permits|allows|authori[sz]es)|refrain\w* from|no part of)/i.test(
           scanned,
         );
       if (!prohibits) continue;
