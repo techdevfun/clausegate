@@ -66,11 +66,23 @@ Patterns are verb frames, not sentence templates: a prohibition
 or exclusion frame combined with its object (a named party,
 training/AI/crawl activity, commercial use, a field of use), in
 either word order. Excluded-party frames include the party as
-sentence subject ("X is not eligible to use ...", "X may not use
-...", "use by X is prohibited", "the following parties are not
-licensed: X") and as object ("this license does not cover X").
-Generic subjects are not parties: GPL's "You may not propagate or
-modify a covered work ..." stays CLEAR.
+sentence subject ("X is not eligible to use ...", "X is denied a
+license ...", "X shall receive no rights ...", "X may not use
+...", "use by X is prohibited/unlicensed", "the following parties
+are not licensed/denied a license: X", "not permitted users: X")
+and as object ("this license does not cover X", "licensed to all
+users other than X"). The authorization-negation frame ("not
+authorized to train/crawl/use commercially ...") is shared across
+the AI, crawl, and noncommercial rules; field-of-use frames cover
+"restricted to <field/institution>", "solely/only for <purpose>",
+and "only <user class> may use ..."; noncommercial frames cover
+commercial exploitation, for-profit/revenue use, and a paid or
+commercial license being required for production or commercial
+use in either word order; a text-and-data-mining or AI-training
+rights reservation ("all rights ... are expressly reserved",
+"TDM opt-out") flags as an AI restriction. Generic subjects are
+not parties: GPL's "You may not propagate or modify a covered
+work ..." stays CLEAR.
 
 Verbatim standard licenses stay CLEAR: the full MIT, Apache-2.0
 (including the patent-termination clause), BSD-2-Clause, GPL-2.0,
@@ -78,8 +90,10 @@ GPL-3.0, LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts are pinned
 in `test/fixtures/licenses/` and scanned by the test suite.
 Standard clauses ("AS IS", without warranty, patent termination,
 trademark and patent-portfolio carve-outs) and benign double
-negations ("nothing in this license prohibits ...", "does not
-prohibit ...") are stripped at clause level before patterns run,
+negations ("nothing in this license prohibits/excludes ...",
+"does not prohibit ...") and explicit permissions to compete
+("you may build products that compete with us") are stripped at
+clause level before patterns run,
 so a bespoke restriction on the same line or in the same
 paragraph is still reported. Text is segmented by sentence:
 wrapped lines join until the sentence or paragraph ends, however

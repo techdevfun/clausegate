@@ -107,8 +107,33 @@ function extractParty(line: string): string | undefined {
         name,
     ),
     // "The following parties are not licensed: Northwind ..."
+    // and the denial/ineligibility list predicates, with the
+    // names after a colon, optionally as bullet items.
     new RegExp(
-      String.raw`\b[Ff]ollowing (?:parties|entities|organizations|organisations|companies|persons|users) (?:are|is) (?:not licensed|not permitted|not allowed|excluded|prohibited|barred|banned)\s*:\s*` +
+      String.raw`\b[Ff]ollowing (?:parties|entities|organizations|organisations|companies|persons|users) (?:are|is) (?:not licensed|not permitted(?: users?)?|not allowed|not authori[sz]ed(?: users?)?|excluded|prohibited|barred|banned|denied(?: a licen[cs]e| access)?|refused(?: a licen[cs]e)?|ineligible|not eligible)\b[^:]{0,60}:\s*-?\s*` +
+        name,
+    ),
+    // "The parties listed below are not permitted users ...: X"
+    new RegExp(
+      String.raw`\b(?:[Pp]arties|[Ee]ntities|[Oo]rganizations|[Oo]rganisations|[Cc]ompanies)(?: listed below| named below)? (?:are|is) (?:not permitted users?|not authori[sz]ed users?|denied a licen[cs]e|denied access|ineligible)\b[^:]{0,60}:\s*-?\s*` +
+        name,
+    ),
+    // Label lists: "denied a license: - X", "not permitted
+    // users: X", "ineligible parties: X".
+    new RegExp(
+      String.raw`\b(?:[Dd]enied|[Rr]efused) (?:a )?(?:licen[cs]e|access)\s*:\s*-?\s*` +
+        name,
+    ),
+    new RegExp(
+      String.raw`\b(?:[Nn]ot permitted|[Nn]ot authori[sz]ed|[Ii]neligible|[Dd]enied|[Rr]efused|[Ee]xcluded|[Pp]rohibited) (?:parties|users|entities|organizations|organisations|companies|persons)\s*:\s*-?\s*` +
+        name,
+    ),
+    // Grant carve-out prepositions: "licensed to all users other
+    // than Northwind ...", "excepting Northwind", "but not X".
+    new RegExp(String.raw`\b(?:other than|excepting|but not)\s+` + name),
+    // "A license/access is denied to Northwind ..."
+    new RegExp(
+      String.raw`\b(?:licen[cs]e|access|rights|permission) (?:is|are|was|were) (?:denied|refused) to\s+` +
         name,
     ),
     // "Use by Northwind Model Labs is strictly prohibited."
@@ -130,7 +155,12 @@ function extractParty(line: string): string | undefined {
     // Subject frames: "<Party> is not eligible / is barred from /
     // may not use / is not covered by / is not a licensee ..."
     // and "<Party> and its affiliates are excluded from ..."
-    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are) (?:not (?:eligible|entitled|licensed|permitted|allowed|authorized|covered)|barred|banned|excluded|prohibited|forbidden)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run))/,
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives no (?:rights|licen[cs]e|permission|grant))/,
+    // Denial subject not at the sentence start: "Under these
+    // terms, Northwind Model Labs is ineligible for a license."
+    // Generic subjects are filtered after the match.
+    /\b([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?) (?:is|are|was|were|has been|have been) (?:ineligible|denied|refused)\b/,
+    /\b([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?) (?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)\b/,
     // Lowercase party after a grant-to-everyone shape.
     /\bexcept (?:for )?([a-z][\w&.'-]*(?: [a-z][\w&.'-]*){0,3}?)(?:\.|,| and\b| or\b|$)/,
   ];
@@ -172,7 +202,7 @@ function matchingRules(text: string): string[] {
     // mention of training in a grant does not flag.
     if (rule.id === "ai-training-ban") {
       const prohibits =
-        /(do not|may not|must not|shall not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not be used|not for use in|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|without (prior )?(written )?permission|excluded|banned)/i.test(
+        /(do not|may not|must not|shall not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|no authori[sz]ation|not be used|not for use in|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|rights?\b[^.]{0,80}\breserved\b|reserv\w*[^.]{0,30}rights\b|without (prior )?(written )?permission|excluded|banned)/i.test(
           scanned,
         );
       if (!prohibits) continue;

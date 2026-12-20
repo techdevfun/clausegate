@@ -96,6 +96,42 @@ export const RULES: RuleDef[] = [
       // granted to Northwind" with a capitalized party (the
       // lowercase and infinitive-guarded shapes are above).
       /\bno (?:rights|license|permission) (?:is|are) granted to\s+(?!(?:the|a|an|any)\b)[A-Z][\w&.'-]*/,
+      // Denial / ineligibility subject frames (round 3): the named
+      // party is the subject of a denial verb, whatever the object
+      // slot holds (a license, access, the rights granted herein).
+      // "Northwind Model Labs is ineligible for a license ..."
+      // "Northwind is denied/refused a license/access/the rights ..."
+      /(?<![\w.])(?!(?:This|The|It|You|Use|Software|Program|Work|Code|License|Licence|Grant|Permission|Licensee|Licensor|Users?|Recipients?|Anyone|Access)\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3} (?:is|are|was|were|has been|have been) (?:ineligible|denied|refused)\b/,
+      // "A license/access is denied to Northwind Model Labs."
+      /\b(?:[Ll]icen[cs]e|[Aa]ccess|[Rr]ights|[Pp]ermission) (?:is|are|was|were) (?:denied|refused) to\s+(?!(?:the|a|an|any)\b)[A-Z][\w&.'-]*/,
+      // Grant-to-everyone with a carve-out preposition other than
+      // "except": other than / excepting / but not + named party.
+      // The grant context and a capitalized party keep GPL's
+      // "activities other than copying" and MPL's "other than
+      // patent or trademark" CLEAR.
+      /\b(?:licensed|granted|available|offered) to\b[^.]{0,70}\b(?:other than|excepting|but not)\s+(?!(?:This|The|It)\b)[A-Z][\w&.'-]*/,
+      /\b(?:everyone|everybody|any person|any party|all persons|all users|all parties|the public)\b[^.]{0,50}\b(?:other than|excepting|but not)\s+(?!(?:This|The|It)\b)[A-Z][\w&.'-]*/,
+      // "Northwind shall/will/must receive no rights/license ..."
+      // and the present-tense "receives no rights under ...".
+      /(?<![\w.])(?!(?:This|The|It|You|Use|Software|Program|Work|Code|License|Licence|Grant|Permission|Licensee|Licensor|Users?|Recipients?|Anyone)\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3} (?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)\b/,
+      /(?<![\w.])(?!(?:This|The|It|You|Use|Software|Program|Work|Code|License|Licence|Grant|Permission|Licensee|Licensor|Users?|Recipients?|Anyone)\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3} receives no (?:rights|licen[cs]e|permission|grant)\b/,
+      // "Any use of this software by Northwind would be/is
+      // unlicensed" and the not-licensed / not-authorized forms
+      // of the use-by frame.
+      /\b(?:[Uu]se|[Aa]ccess)(?: of [^.]{0,40}?)? by [A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3} (?:is|would be|shall be|will be) (?:unlicensed|not licensed|not authori[sz]ed|unauthori[sz]ed)\b/,
+      // List frames beyond "the following ... are excluded": a
+      // denial/ineligibility predicate over a party list, with the
+      // names after a colon or on bullet lines (segmentation keeps
+      // the list in the same segment).
+      // "The following organizations are denied a license ...: - X"
+      // "The parties listed below are not permitted users ...: X"
+      /\bthe following (?:parties|entities|organizations|organisations|companies|persons|users) (?:are|is) (?:denied|refused|ineligible|not permitted users?|not authori[sz]ed users?|not eligible)\b/i,
+      /\b(?:parties|entities|organizations|organisations|companies|persons|users)(?: listed below| named below| listed here)? (?:are|is) (?:not permitted users?|not authori[sz]ed users?|denied a licen[cs]e|denied access|ineligible)\b/i,
+      // Label frames: "denied a license: - X", "not permitted
+      // users: X", "ineligible parties: X", "denied parties: X".
+      /\b(?:denied|refused) (?:a )?(?:licen[cs]e|access)\s*:/i,
+      /\b(?:not permitted|not authori[sz]ed|ineligible|denied|refused|excluded|prohibited) (?:parties|users|entities|organizations|organisations|companies|persons)\s*:/i,
+      /\bineligible (?:parties|users|entities|organizations|organisations|companies|persons)\b/i,
     ],
   },
   {
@@ -128,8 +164,25 @@ export const RULES: RuleDef[] = [
       // "Use of this software for machine learning is prohibited."
       // Prohibition context is also gated in scan.ts, and benign
       // double negations are stripped before patterns run.
-      /\b(do not|must not|shall not|may not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not be used|no use)\b[^.]{0,80}\b(training data|training purposes?|training(?!\s+(materials?|documentation|courses?|sessions?|videos?))|train(?:s|ed)?|machine learning|artificial intelligence|AI|datasets?|fine-?tun\w*|distill\w*|neural networks?)\b/i,
-      /\b(training data|training purposes?|machine learning|artificial intelligence|AI|datasets?|fine-?tun\w*|distill\w*|neural networks?)\b[^.]{0,60}\b(prohibit\w*|forbid\w*|not permitted|not allowed|banned|may not|must not|shall not)\b/i,
+      // The authorization-negation frame ("not authorized to ...",
+      // "no authorization", "unauthorized") is a shared prohibition
+      // frame across the AI, crawl, and noncommercial rules: it is
+      // the standard legal verb for a ban, not a per-rule synonym.
+      /\b(do not|must not|shall not|may not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|no authori[sz]ation|not be used|no use)\b[^.]{0,80}\b(training data|training purposes?|training(?!\s+(materials?|documentation|courses?|sessions?|videos?))|train(?:s|ed)?|machine learning|artificial intelligence|AI|datasets?|fine-?tun\w*|distill\w*|neural networks?|large language models?|language models?|LLMs?|text and data mining|TDM)\b/i,
+      /\b(training data|training purposes?|machine learning|artificial intelligence|AI|datasets?|fine-?tun\w*|distill\w*|neural networks?|large language models?|language models?|LLMs?|text and data mining|TDM)\b[^.]{0,60}\b(prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|banned|may not|must not|shall not)\b/i,
+      // TDM / AI rights-reservation frame: the opt-out is written
+      // as a reservation of rights, not as a prohibition verb. The
+      // reserved object must be mining/training/AI, so a benign
+      // "patent rights reserved" or "all rights reserved" alone
+      // stays CLEAR. Both word orders.
+      // "All rights to text and data mining ... are expressly reserved."
+      // "The Licensor reserves all rights relating to AI training."
+      /\brights?\b[^.]{0,80}\b(text and data mining|TDM|AI training|machine learning|artificial intelligence)\b[^.]{0,50}\breserved\b/i,
+      /\breserv\w*\b[^.]{0,30}\brights?\b[^.]{0,70}\b(text and data mining|TDM|AI training|machine learning|artificial intelligence)\b/i,
+      /\brights? (?:are |is )?(?:expressly )?reserved\b[^.]{0,50}\b(text and data mining|TDM|AI training|machine learning|artificial intelligence)\b/i,
+      /\b(?:opt[ -]?out|reservation)\b[^.]{0,50}\b(text and data mining|TDM)\b/i,
+      /\b(text and data mining|TDM)\b[^.]{0,40}\b(?:opt[ -]?out|rights? (?:are )?reserved|reservation)\b/i,
+      /\b(text and data mining|TDM|AI training) rights\b[^.]{0,50}\breserved\b/i,
       // "not for use in training / machine learning / AI systems"
       /\bnot for use in (training|machine learning|artificial intelligence|AI)\b/i,
       /\bno use\b[^.]{0,80}(artificial intelligence|machine learning|\bAI\b)/i,
@@ -146,8 +199,16 @@ export const RULES: RuleDef[] = [
     fix: "Check whether your mirroring, indexing, or scanning use is covered. Do not crawl the source until cleared.",
     patterns: [
       // Prohibition verb frame x crawl object, both word orders.
-      /(crawl\w*|scrap\w*|spider\w*|harvest\w*|automated (access|means|tools?))[^.]{0,60}(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not|banned)/i,
-      /\b(do not|must not|shall not|may not|never|prohibit\w*|forbid\w*|not permitted|not allowed|no)\b[^.]{0,60}(crawl\w*|scrap\w*|spider\w*|harvest\w*|automated (access|means|tools?))/i,
+      // The authorization-negation frame is shared with the AI and
+      // noncommercial rules ("not authorized to crawl ...").
+      // Objects include automated collection/agents and bots, the
+      // standard synonyms for the same activity.
+      /(crawl\w*|scrap\w*|spider\w*|harvest\w*|automated (access|means|tools?|collection|agents?))[^.]{0,60}(prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|may not|must not|shall not|banned)/i,
+      /\b(do not|must not|shall not|may not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|no authori[sz]ation|no)\b[^.]{0,60}(crawl\w*|scrap\w*|spider\w*|harvest\w*|automated (access|means|tools?|collection|agents?))/i,
+      // Agent-subject frame: "Bots/automated agents/crawlers may
+      // not access ..." and "No bots may access ...".
+      /\b(bots?|automated agents?|crawlers?|scrapers?|spiders?|harvesters?)\b[^.]{0,40}\b(may not|must not|shall not|not permitted|not allowed|not authori[sz]ed|prohibited|forbidden|banned)\b/i,
+      /\bno (bots?|automated agents?|crawlers?|scrapers?|spiders?)\b[^.]{0,40}\b(may|shall|will|can)\b/i,
     ],
   },
   {
@@ -179,6 +240,32 @@ export const RULES: RuleDef[] = [
       // applications only".
       /\b(licensed|granted) for use in [^.]{0,50}\bonly\b/i,
       /\bfor use in [^.]{0,40} (applications|settings|environments|systems) only\b/i,
+      // Restricted-to frame: the object is a field or a class of
+      // institution, not only "... use". GPL's "use ... is
+      // restricted in certain countries" (restricted in, not to)
+      // and "running the program is not restricted" stay CLEAR.
+      /\b(?:use|access|licen[cs]e|grant)(?: of [^.]{0,40}?)? is restricted to\b/i,
+      /\brestricted to (?:academic|educational|research|personal|internal|non-?commercial|non-?profit|students?|teachers?|researchers?|universit\w+|schools?|institutions?|hospitals?|evaluation|testing)\b/i,
+      // Solely/only-for purpose frame, with or without a trailing
+      // "only": "may be used solely for academic purposes",
+      // "licensed only for educational use", "solely for hobby
+      // projects". The purpose lexicon keeps Apache's "solely
+      // responsible" and GPL's "permitted solely under ..." CLEAR.
+      /\b(?:solely|only) for (?:academic|educational|research|personal|internal|evaluation|testing|hobby)\b/i,
+      /\b(?:licensed|granted|provided|available) (?:solely|only) for\b[^.]{0,40}\b(?:purposes?|use|projects?|research)\b/i,
+      /\bmay be used (?:solely|only) for\b/i,
+      /\bonly for (?:educational|academic|research|personal|internal) (?:use|purposes?)\b/i,
+      // Only-<group>-may-use frame: the user class is the subject.
+      // "Only students and teachers may use this software."
+      /\bonly\b[^.]{0,60}\b(?:students?|teachers?|researchers?|academic institutions?|educational institutions?|universit\w+|schools?|non-?profits?|non-?profit organizations?|hospitals?)\b[^.]{0,40}\b(?:may|can|are permitted to|are authori[sz]ed to) (?:use|access)\b/i,
+      // Limited-to frame with a field object: "limited to use in
+      // medical research", "limited to academic use". The
+      // not-limited-to warranty idiom is excluded by the object.
+      /\blimited to use in\b/i,
+      /\b(?:licen[cs]e|grant|use) is limited to (?:academic|educational|research|personal|internal|non-?commercial|non-?profit|students?|teachers?|universit\w+|schools?|institutions?)\b/i,
+      // Licensed solely/only to a user class (wider than the
+      // non-profit/academic shape above).
+      /\blicensed (?:solely|only) to (?:students?|teachers?|researchers?|academic|educational|non-?profit|non-?commercial|universit\w+|schools?|institutions?|hospitals?)\b/i,
     ],
   },
   {
@@ -209,6 +296,26 @@ export const RULES: RuleDef[] = [
       // "Use by for-profit companies is not permitted."
       /\buse by for-?profit\b[^.]{0,50}\b(not permitted|prohibited|forbidden|not allowed)\b/i,
       /\bfor-?profit (companies|entities|organizations|organisations) (are|is) not (eligible|licensed|permitted|allowed)\b/i,
+      // Authorization-negation frame x commercial object (shared
+      // with the AI and crawl rules).
+      /\bnot authori[sz]ed to use\b[^.]{0,60}\b(commercially|for commercial (purposes?|use|gain))\b/i,
+      /\bnot authori[sz]ed for commercial (use|purposes?)\b/i,
+      /\bunauthori[sz]ed commercial (use|exploitation)\b/i,
+      // Commercial-exploitation frame, both word orders.
+      /\bcommercial exploitation\b[^.]{0,50}\b(not permitted|prohibited|forbidden|not allowed|not authori[sz]ed)\b/i,
+      /\b(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)\b[^.]{0,60}\bcommercial exploitation\b/i,
+      // For-profit / revenue frame, both word orders.
+      /\b(use|using|exploitation)\b[^.]{0,50}\bfor profit\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
+      /\bfor-?profit use\b[^.]{0,60}\b(prohibited|not permitted|forbidden|not allowed|requires)\b/i,
+      /\b(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)\b[^.]{0,70}\b(for profit|revenue[ -]?generating|monetary gain)\b/i,
+      /\brevenue[ -]?generating\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
+      /\b(for profit|monetary gain|commercial gain)\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
+      // Paid-license-required frame, both word orders: the license
+      // noun is the subject ("a commercial/paid license is
+      // required for production/commercial use") or the use is
+      // ("commercial use requires a separate license").
+      /\b(commercial|paid|separate) (licen[cs]e|subscription|agreement) is required for (any )?(production|commercial|for-?profit)\b/i,
+      /\b(commercial|for-?profit) use requires (a )?(commercial|paid|separate) (licen[cs]e|subscription|agreement)\b/i,
     ],
   },
   {
@@ -226,6 +333,13 @@ export const RULES: RuleDef[] = [
       /\bcompetes? with\b/i,
       /\bcompeting with\b/i,
       /(may not|must not|shall not)[^.]{0,70}\bcompet\w*/i,
+      // Rival frame: the same ban written with "rivals" instead of
+      // "competes with". A prohibition or a product/service object
+      // is required; permission clauses ("you may build products
+      // that compete with us") are stripped in scan.ts.
+      /\b(may not|must not|shall not|not permitted|not allowed|prohibit\w*|forbid\w*)\b[^.]{0,80}\brival\w*\b/i,
+      /\b(product|service|offering)\b[^.]{0,50}\b(rivals?|competes? with|competing with)\b/i,
+      /\brivals? (the )?(licensor|author|company)('s)? (offering|product|service)\b/i,
     ],
   },
   {
@@ -247,6 +361,17 @@ export const RULES: RuleDef[] = [
       // source-available terms, whatever the family name is.
       /\b(may|shall|must) not (offer|provide|make available)\b[^.]{0,60}\b(hosted|managed|cloud) service\b/i,
       /\bproduction use requires (a )?(commercial|paid|separate) (license|licence|subscription|agreement)\b/i,
+      // The same gate with the license noun as subject (reversed
+      // word order): "a commercial/paid license is required for
+      // any production deployment/use".
+      /\b(commercial|paid|separate) (licen[cs]e|subscription|agreement) is required for (any )?production\b/i,
+      /\b(may|shall|must) not use\b[^.]{0,50}\bin production\b/i,
+      /\bproduction use (is )?(strictly )?(prohibited|not permitted|forbidden|not allowed)\b/i,
+      // BUSL structural markers, so an excerpt without the family
+      // name still flags: the Additional Use Grant and Change
+      // Date/License headings are BUSL-specific.
+      /additional use grant/i,
+      /\bchange (date|licen[cs]e)\s*:/i,
     ],
   },
   {
@@ -392,12 +517,22 @@ export const STANDARD_CLAUSE_STRIPS: RegExp[] = [
   // "may/shall/must not use the trademarks/trade names ..."
   /\b(may|shall|must) not use the (trade ?names?|trademarks?|service marks?|product names?|logos?|brands?)\b[^.;,]*/gi,
   // Benign double negations: a clause that says the license does
-  // NOT prohibit/restrict/limit something is a permission, not a
-  // ban. Strip to the end of the clause (semicolon keeps a
-  // following contrast clause scannable).
+  // NOT prohibit/restrict/limit/exclude/deny something is a
+  // permission, not a ban. Strip to the end of the clause; a
+  // semicolon or a but/however contrast keeps the following
+  // clause scannable, so a real exclusion after the permission
+  // still flags.
   // "Nothing in this license prohibits use for machine learning."
+  // "Nothing in this license excludes Northwind from using ..."
   // "This license does not prohibit commercial use."
-  /\bnothing in this licen[cs]e (prohibits|restricts|limits|prevents|bars)\b[^.;]*/gi,
-  /\bdoes not (prohibit|restrict|limit|prevent|bar)\b[^.;]*/gi,
-  /\bnot intended to (prohibit|restrict|limit|prevent)\b[^.;]*/gi,
+  // "Nothing prevents competing with the Licensor."
+  /\bnothing (?:in this licen[cs]e )?(?:prohibits|restricts|limits|prevents|bars|excludes|denies|refuses)\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
+  /\bdoes not (?:prohibit|restrict|limit|prevent|bar|exclude|deny|refuse)\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
+  /\bnot intended to (?:prohibit|restrict|limit|prevent|exclude|deny)\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
+  // Explicit permission to compete is not a no-competing-use
+  // ban: "you may build products that compete with us". The
+  // tempered span refuses to cross a "not", so "you may use
+  // this software but may not compete" is never stripped.
+  /\b(?:you|users?|licensees?|anyone|everyone) (?:may|can|are free to|is free to|are permitted to|is permitted to)\b(?:(?!\bnot\b)[^.;]){0,180}?\b(?:compete|competing|competes)\b[^.;]*/gi,
+  /\bfree to\b(?:(?!\bnot\b)[^.;]){0,60}?\bcompet\w*\b[^.;]*/gi,
 ];

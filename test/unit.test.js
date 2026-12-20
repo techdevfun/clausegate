@@ -839,3 +839,315 @@ test("same rule restated in one paragraph reports once, other parties still repo
     ["Northwind Model Labs", "Globex Inc"],
   );
 });
+
+// --- Gap-fill round 3: denial/ineligibility, authorization-
+// negation, restricted/solely/only, exploitation/for-profit/
+// license-required, and TDM rights-reservation frames. The first
+// table pins the standard phrasings an independent review found
+// false-CLEAR (or false-positive) after round 2; the variant
+// tables are independently worded members of the same families.
+
+const FRAME3_CASES = [
+  [
+    "excluded-party",
+    "Northwind Model Labs is ineligible for a license under these terms.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs is denied a license under these terms.",
+  ],
+  ["excluded-party", "Northwind Model Labs is denied access to this software."],
+  [
+    "excluded-party",
+    "Northwind Model Labs is denied the rights granted herein.",
+  ],
+  [
+    "excluded-party",
+    "This software is licensed to all users other than Northwind Model Labs and its subsidiaries.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs shall receive no rights under this license.",
+  ],
+  [
+    "excluded-party",
+    "The following organizations are denied a license under these terms:\n- Northwind Model Labs\n- Globex Inc.",
+  ],
+  [
+    "excluded-party",
+    "The parties listed below are not permitted users of this software:\nNorthwind Model Labs\nGlobex Inc.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs is refused a licence to use this software.",
+  ],
+  [
+    "excluded-party",
+    "Any use of this software by Northwind Model Labs would be unlicensed.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs is not authorized to use or access this software.",
+  ],
+  [
+    "ai-training-ban",
+    "You are not authorized to train artificial intelligence models with this software.",
+  ],
+  [
+    "ai-training-ban",
+    "You are not authorized to use this code to create training datasets for artificial intelligence.",
+  ],
+  ["crawl-ban", "You are not authorized to crawl or scrape this project."],
+  [
+    "noncommercial",
+    "You are not authorized to use this software for commercial purposes.",
+  ],
+  [
+    "field-of-use",
+    "Use of this software is restricted to academic institutions.",
+  ],
+  ["field-of-use", "Use of this software is restricted to research."],
+  ["field-of-use", "This software may be used solely for academic purposes."],
+  ["field-of-use", "This software is licensed only for educational use."],
+  ["field-of-use", "This software is licensed solely for hobby projects."],
+  ["field-of-use", "Only students and teachers may use this software."],
+  ["field-of-use", "This license is limited to use in medical research."],
+  [
+    "noncommercial",
+    "Commercial exploitation of this software is not permitted.",
+  ],
+  ["noncommercial", "Use of this software for profit is prohibited."],
+  [
+    "noncommercial",
+    "You may not use this software in any revenue-generating activity.",
+  ],
+  [
+    "source-available",
+    "A commercial license is required for any production deployment.",
+  ],
+  [
+    "source-available",
+    "You may use for development and testing, but a paid license is required for production use.",
+  ],
+  [
+    "ai-training-ban",
+    "All rights to text and data mining of this work are expressly reserved by the Licensor.",
+  ],
+  [
+    "ai-training-ban",
+    "The Licensor reserves all rights relating to use for AI training.",
+  ],
+  [
+    "ai-training-ban",
+    "Development of large language models with this software is forbidden.",
+  ],
+  ["crawl-ban", "Automated collection of this project is forbidden."],
+  ["crawl-ban", "Bots and automated agents may not access this repository."],
+  [
+    "no-competing-use",
+    "You may not build a product that rivals the Licensor's offering.",
+  ],
+  [
+    "source-available",
+    "Additional Use Grant: You may make production use of the Licensed Work, provided your use does not include offering the Licensed Work to third parties on a hosted or embedded basis.",
+  ],
+];
+
+for (const [rule, phrasing] of FRAME3_CASES) {
+  test(`frame3 case ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("party is extracted from denial, other-than, receive-no and list frames", () => {
+  for (const phrasing of [
+    "Northwind Model Labs is ineligible for a license under these terms.",
+    "Northwind Model Labs is denied a license under these terms.",
+    "This software is licensed to all users other than Northwind Model Labs and its subsidiaries.",
+    "Northwind Model Labs shall receive no rights under this license.",
+    "The following organizations are denied a license under these terms:\n- Northwind Model Labs\n- Globex Inc.",
+    "The parties listed below are not permitted users of this software:\nNorthwind Model Labs\nGlobex Inc.",
+    "Any use of this software by Northwind Model Labs would be unlicensed.",
+  ]) {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.equal(found[0].rule, "excluded-party", phrasing);
+    assert.equal(found[0].party, "Northwind Model Labs", phrasing);
+  }
+});
+
+// Independently worded variants of each round-3 family (not copied
+// from any review list), at least ten per family.
+const VARIANT3_EXCLUDED = [
+  "Globex Corporation is ineligible for access to the source code.",
+  "Under these terms, Umbrella Group is ineligible to use the library.",
+  "Acme Holdings has been denied a licence under this agreement.",
+  "Initech is refused access to the repository and its releases.",
+  "A license is denied to Northwind Model Labs and its affiliates.",
+  "Access is denied to Globex Corporation under these terms.",
+  "This code is granted to everyone other than Umbrella Group.",
+  "The grant is available to all parties excepting Acme Holdings.",
+  "Permission is granted to any person, but not Northwind Model Labs.",
+  "Globex Inc. will receive no license under this agreement.",
+  "Umbrella Group receives no rights in the software.",
+  "Denied a license:\n- Northwind Model Labs\n- Globex Inc.",
+  "Not permitted users: Northwind Model Labs, Globex Inc.",
+  "Ineligible parties:\nNorthwind Model Labs\nGlobex Inc.",
+  "Use of the library by Acme Holdings is unlicensed.",
+  "Access by Initech would be unlicensed under these terms.",
+];
+
+for (const phrasing of VARIANT3_EXCLUDED) {
+  test(`variant3 excluded: ${phrasing.slice(0, 52)}`, () => {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.ok(
+      found.some((f) => f.rule === "excluded-party"),
+      phrasing,
+    );
+    assert.equal(verdictOf(found), "EXCLUDED", phrasing);
+  });
+}
+
+const VARIANT3_AUTHORIZED = [
+  [
+    "ai-training-ban",
+    "Licensees are not authorised to fine-tune language models on this corpus.",
+  ],
+  [
+    "ai-training-ban",
+    "No authorization is given to use this code for machine learning.",
+  ],
+  [
+    "ai-training-ban",
+    "Unauthorized training of neural networks with this data is prohibited.",
+  ],
+  [
+    "ai-training-ban",
+    "You are not authorized to distill any model from these outputs.",
+  ],
+  [
+    "crawl-ban",
+    "Visitors are not authorised to harvest content from this site.",
+  ],
+  ["crawl-ban", "No authorization is granted to scrape the documentation."],
+  ["crawl-ban", "Unauthorized crawling of the package index is forbidden."],
+  ["crawl-ban", "Automated agents are not authorized to access this service."],
+  ["noncommercial", "You are not authorised to use the library commercially."],
+  [
+    "noncommercial",
+    "Subscribers are not authorized for commercial use of the data.",
+  ],
+  [
+    "noncommercial",
+    "Unauthorized commercial exploitation of the work is prohibited.",
+  ],
+];
+
+for (const [rule, phrasing] of VARIANT3_AUTHORIZED) {
+  test(`variant3 authorized ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const VARIANT3_FIELD = [
+  "Access is restricted to university researchers.",
+  "This grant is restricted to non-profit organizations.",
+  "The library may be used only for personal projects.",
+  "Licensed solely for research purposes at accredited institutions.",
+  "This code is provided only for evaluation use.",
+  "Only nonprofit organizations may use this toolkit.",
+  "Only hospital staff may access the clinical module.",
+  "The license is limited to educational institutions.",
+  "Use is limited to use in agricultural research.",
+  "Licensed solely to academic institutions and their students.",
+  "Licensed only to teachers for classroom instruction.",
+  "This software is restricted to internal use within your company.",
+];
+
+for (const phrasing of VARIANT3_FIELD) {
+  test(`variant3 field: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes("field-of-use"), phrasing);
+  });
+}
+
+const VARIANT3_NONCOMMERCIAL = [
+  "Commercial exploitation of the dataset is forbidden.",
+  "Any commercial exploitation requires written permission and is not allowed under this grant.",
+  "Using the software for profit is not permitted.",
+  "For-profit use of this library is prohibited.",
+  "For-profit use requires a separate license from the authors.",
+  "A paid licence is required for commercial use of the toolkit.",
+  "Commercial use requires a paid subscription.",
+  "A separate license is required for production use in a hosted service.",
+  "You shall not deploy this code in a revenue generating product.",
+  "Revenue-generating use of the work is not permitted.",
+  "Use for monetary gain is prohibited under these terms.",
+];
+
+for (const phrasing of VARIANT3_NONCOMMERCIAL) {
+  test(`variant3 noncommercial: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(
+      rules(phrasing).includes("noncommercial") ||
+        rules(phrasing).includes("source-available"),
+      phrasing,
+    );
+  });
+}
+
+const VARIANT3_TDM = [
+  "All TDM rights in this work are reserved.",
+  "Rights reserved for machine learning: no training use is granted.",
+  "The publisher reserves all rights for text and data mining.",
+  "This work is subject to an opt-out of text and data mining.",
+  "Reservation of TDM rights: mining this corpus requires permission.",
+  "Text and data mining rights are expressly reserved by the author.",
+  "The Licensor reserves its rights relating to artificial intelligence training.",
+  "All rights relating to machine learning use of this dataset are reserved.",
+  "An opt-out for TDM applies to every file in this repository.",
+  "AI training rights are reserved and are not granted by this license.",
+];
+
+for (const phrasing of VARIANT3_TDM) {
+  test(`variant3 tdm: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes("ai-training-ban"), phrasing);
+  });
+}
+
+const FRAME3_CLEAR = [
+  // Double negations over the denial verbs are permissions.
+  "Nothing in this license excludes Northwind Model Labs from using this software.",
+  "Nothing in this license denies any party a license under these terms.",
+  "This license does not exclude commercial users or academic users.",
+  "Nothing prevents competing with the Licensor.",
+  // Explicit permission to compete, including the long form.
+  "You may build products that compete with us.",
+  "You may use this software for any purpose, including training machine learning models and building commercial products that compete with us.",
+  "Users are free to offer a competing service based on this code.",
+  // Bare reservations without a mining/training object.
+  "All rights reserved.",
+  "Patent rights are reserved by the Licensor.",
+  "The Licensor reserves the right to train its own models.",
+  // Standard-license shapes the new frames must not swallow.
+  "Activities other than copying, distribution and modification are not covered by this License.",
+  "Running the Program is not restricted, and the output from the Program is covered only if its contents constitute a work based on the Program.",
+  "You are solely responsible for determining the appropriateness of using this Work.",
+  "Conveying under any other circumstances is permitted solely under the conditions stated in this section.",
+];
+
+for (const phrasing of FRAME3_CLEAR) {
+  test(`frame3 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
+
+test("double-negation permission does not hide a later real exclusion", () => {
+  assert.ok(
+    rules(
+      "Nothing in this license excludes Northwind Model Labs, but Globex Inc. is excluded from this grant.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      "You may use this software but may not build a competing product.",
+    ).includes("no-competing-use"),
+  );
+});

@@ -101,7 +101,8 @@ LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts stay CLEAR; the
 complete license texts are pinned as fixtures in
 `test/fixtures/licenses/` and scanned by the test suite. Standard
 clauses and benign double negations ("nothing in this license
-prohibits ...") are stripped at clause level, so a bespoke
+prohibits/excludes ...") and explicit permissions ("you may build
+products that compete with us") are stripped at clause level, so a bespoke
 restriction sharing a line or paragraph with "AS IS" or warranty
 language is still reported, and a trademark carve-out is not
 mistaken for an excluded party.
