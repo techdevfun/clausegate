@@ -62,14 +62,31 @@ default-skipped directory anyway with `--include vendor` (also
 over 1 MB are skipped. Unknown flags are a usage error (exit 2),
 never silently ignored.
 
+Patterns are verb frames, not sentence templates: a prohibition
+or exclusion frame combined with its object (a named party,
+training/AI/crawl activity, commercial use, a field of use), in
+either word order. Excluded-party frames include the party as
+sentence subject ("X is not eligible to use ...", "X may not use
+...", "use by X is prohibited", "the following parties are not
+licensed: X") and as object ("this license does not cover X").
+Generic subjects are not parties: GPL's "You may not propagate or
+modify a covered work ..." stays CLEAR.
+
 Verbatim standard licenses stay CLEAR: the full MIT, Apache-2.0
-(including the patent-termination clause), BSD-2-Clause, and
-GPL-3.0 texts are pinned in `test/fixtures/licenses/` and scanned
-by the test suite. Standard clauses ("AS IS", without warranty,
-patent termination, trademark carve-outs) are stripped at clause
-level before patterns run, so a bespoke restriction on the same
-line or in the same paragraph is still reported. Wrapped clauses
-are matched over joined two- and three-line windows.
+(including the patent-termination clause), BSD-2-Clause, GPL-2.0,
+GPL-3.0, LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts are pinned
+in `test/fixtures/licenses/` and scanned by the test suite.
+Standard clauses ("AS IS", without warranty, patent termination,
+trademark and patent-portfolio carve-outs) and benign double
+negations ("nothing in this license prohibits ...", "does not
+prohibit ...") are stripped at clause level before patterns run,
+so a bespoke restriction on the same line or in the same
+paragraph is still reported. Text is segmented by sentence:
+wrapped lines join until the sentence or paragraph ends, however
+many lines that takes, colon lists stay together, and a finding
+reports the line its sentence starts on. The same rule restated
+in one paragraph (for excluded-party, about the same party) is
+reported once.
 
 clausegate is pattern-based and reads local files only. It is not
 legal advice and does not replace a license database scanner.

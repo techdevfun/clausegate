@@ -544,7 +544,17 @@ test("BSD endorsement clause is not flagged", () => {
 
 // Full verbatim standard license texts, pinned as fixtures so a
 // pattern expansion cannot silently start flagging them.
-for (const name of ["MIT", "Apache-2.0", "BSD-2-Clause", "GPL-3.0"]) {
+for (const name of [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "GPL-2.0",
+  "GPL-3.0",
+  "LGPL-2.1",
+  "LGPL-3.0",
+  "MPL-2.0",
+  "CC0-1.0",
+]) {
   test(`verbatim ${name} fixture text produces no findings`, () => {
     const text = readFileSync(
       new URL(`./fixtures/licenses/${name}.txt`, import.meta.url),
@@ -593,5 +603,239 @@ test("include re-scans a default-skipped directory", () => {
   assert.equal(
     scanTree(dir, { include: ["node_modules", "dist"] }).verdict,
     "EXCLUDED",
+  );
+});
+
+// --- Gap-fill round 2: verb frames, not sentence templates. The
+// first table pins the standard phrasings an independent review
+// found false-CLEAR (or false-positive) after round 1; the second
+// table is independently worded variants of the same frames, so
+// the frames generalize instead of memorizing a case list.
+
+const FRAME_CASES = [
+  // Excluded party as sentence subject / list / object of cover.
+  [
+    "excluded-party",
+    "Northwind Model Labs is not eligible to use this software under this license.",
+  ],
+  [
+    "excluded-party",
+    "No license is granted to any company that trains AI models.",
+  ],
+  [
+    "excluded-party",
+    "This license does not cover Northwind Model Labs or its subsidiaries.",
+  ],
+  ["excluded-party", "Use by Northwind Model Labs is strictly prohibited."],
+  [
+    "excluded-party",
+    "Northwind Model Labs may not use, copy, or distribute this software.",
+  ],
+  [
+    "excluded-party",
+    "The following parties are not licensed: Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Except as stated above, no rights are granted to Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Rights are granted to everyone except for\nNorthwind Model Labs and its affiliates.",
+  ],
+  // AI / crawl prohibition frames.
+  [
+    "ai-training-ban",
+    "You may not use this software to develop or improve any AI model.",
+  ],
+  [
+    "ai-training-ban",
+    "Training of neural networks with this code is forbidden.",
+  ],
+  ["ai-training-ban", "Do not use this project as training data."],
+  ["ai-training-ban", "Use in generative AI systems is forbidden."],
+  [
+    "ai-training-ban",
+    "This software must not be incorporated into any AI system.",
+  ],
+  ["crawl-ban", "Automated access to this repository is prohibited."],
+  ["crawl-ban", "Scrapers must not access this site."],
+  ["crawl-ban", "Crawling this project is forbidden."],
+  // Noncommercial / field-of-use frames.
+  ["noncommercial", "You may not use the material for commercial purposes."],
+  ["noncommercial", "Non-commercial entities only may use this software."],
+  ["noncommercial", "Use by for-profit companies is not permitted."],
+  ["field-of-use", "For personal use only."],
+  ["field-of-use", "Licensed for use in healthcare applications only."],
+  ["field-of-use", "Licensed only to non-profit organizations."],
+  ["source-available", "You may not offer this software as a hosted service."],
+  ["source-available", "Production use requires a commercial subscription."],
+];
+
+for (const [rule, phrasing] of FRAME_CASES) {
+  test(`frame case ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME_CLEAR = [
+  // Benign double negations are permissions, not bans.
+  "Nothing in this license prohibits use for machine learning research.",
+  "This license does not restrict commercial use.",
+  // Trademark / patent carve-outs with a trademark object.
+  "This license does not grant any rights to use the Licensor's trademarks.",
+  "No trademark rights are granted by this license.",
+  "This license does not grant any rights to the Licensor's patent portfolio.",
+  // A grant that includes commercial use is not noncommercial.
+  "You may use this software for any purpose, including commercial purposes.",
+  // GPL's generic-you prohibition is not an excluded party.
+  "You may not propagate or modify a covered work except as expressly provided under this License.",
+  "You may not copy, modify, sublicense, or distribute the Program except as expressly provided under this License.",
+  // Benign training material, even with an unrelated prohibition.
+  "Do not redistribute the training materials without attribution.",
+  // Evaluation/benchmarking bans are a declared roadmap pattern
+  // pack, not a current rule.
+  "You may not use this software for evaluation or benchmarking.",
+];
+
+for (const phrasing of FRAME_CLEAR) {
+  test(`frame clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
+
+test("standard clause sharing a paragraph hides no frame finding", () => {
+  assert.ok(
+    rules(
+      "Excluded Party: Northwind Model Labs. Any patent licenses granted to You shall terminate if You institute patent litigation.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      "This License does not grant permission to use the trade names of the Licensor. Excluded Party: Northwind Model Labs.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      'You may not train a machine learning model with this code. THE SOFTWARE IS PROVIDED "AS IS".',
+    ).includes("ai-training-ban"),
+  );
+});
+
+// Independently worded variants of the same frames (not copied
+// from any review list).
+const VARIANT_CASES = [
+  [
+    "excluded-party",
+    "Globex Corporation shall not access or download this code.",
+  ],
+  [
+    "excluded-party",
+    "Acme Holdings is barred from using the software in any product.",
+  ],
+  [
+    "excluded-party",
+    "The grant does not extend to Umbrella Group or its subsidiaries.",
+  ],
+  ["excluded-party", "Initech is forbidden to copy the source code."],
+  ["excluded-party", "Globex Inc. is not entitled to access the source code."],
+  ["excluded-party", "Access by Umbrella Group is forbidden."],
+  [
+    "excluded-party",
+    "The following entities are excluded:\nNorthwind Model Labs\nGlobex Inc.",
+  ],
+  [
+    "ai-training-ban",
+    "Never feed this repository into a dataset for model training.",
+  ],
+  [
+    "ai-training-ban",
+    "Inclusion of this code in machine learning datasets is not allowed.",
+  ],
+  [
+    "ai-training-ban",
+    "This project is not for use in training language models.",
+  ],
+  [
+    "crawl-ban",
+    "Do not scrape the documentation site or harvest its contents.",
+  ],
+  ["field-of-use", "Licensed for internal use only within your organization."],
+  ["noncommercial", "You shall not use this library for commercial gain."],
+];
+
+for (const [rule, phrasing] of VARIANT_CASES) {
+  test(`frame variant ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("variant clear: double negation and anti-strip object guard", () => {
+  assert.deepEqual(
+    rules("Nothing in this license restricts commercial use of the software."),
+    [],
+  );
+  // The trademark strip is object-scoped: rights in the software
+  // itself, or granted to a named party, still flag.
+  assert.ok(
+    rules(
+      "This license does not grant any rights to use the software.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      "This license does not grant any rights to Northwind Model Labs or its trademarks.",
+    ).includes("excluded-party"),
+  );
+});
+
+test("party is extracted from subject, cover, use-by and list frames", () => {
+  for (const phrasing of [
+    "Northwind Model Labs is not eligible to use this software.",
+    "This license does not cover Northwind Model Labs or its subsidiaries.",
+    "Use by Northwind Model Labs is strictly prohibited.",
+    "Northwind Model Labs may not use, copy, or distribute this software.",
+    "The following parties are not licensed: Northwind Model Labs.",
+  ]) {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.equal(found[0].rule, "excluded-party", phrasing);
+    assert.equal(found[0].party, "Northwind Model Labs", phrasing);
+  }
+});
+
+test("clause wrapped over four or more lines is flagged once at its first line", () => {
+  const ai =
+    "Intro sentence here.\n\n" +
+    "You may not use\n" +
+    "this software in any\n" +
+    "way whatsoever to train\n" +
+    "a machine learning model.\n";
+  const foundAi = scanLicenseText("LICENSE", ai);
+  assert.equal(foundAi.filter((f) => f.rule === "ai-training-ban").length, 1);
+  assert.equal(foundAi[0].line, 3);
+  const excluded =
+    "Northwind Model Labs\n" +
+    "is not\n" +
+    "eligible to use\n" +
+    "this software under\n" +
+    "this license.\n";
+  const foundEx = scanLicenseText("LICENSE", excluded);
+  assert.equal(foundEx.length, 1);
+  assert.equal(foundEx[0].rule, "excluded-party");
+  assert.equal(foundEx[0].line, 1);
+  assert.equal(foundEx[0].party, "Northwind Model Labs");
+});
+
+test("same rule restated in one paragraph reports once, other parties still report", () => {
+  const text =
+    "Excluded Party: Northwind Model Labs. No rights are granted to Northwind Model Labs under this license.\n\n" +
+    "Globex Inc. is not eligible to use this software.\n";
+  const found = scanLicenseText("LICENSE", text).filter(
+    (f) => f.rule === "excluded-party",
+  );
+  assert.equal(found.length, 2);
+  assert.deepEqual(
+    found.map((f) => f.party),
+    ["Northwind Model Labs", "Globex Inc"],
   );
 });

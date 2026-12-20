@@ -91,12 +91,20 @@ summary, and exits with the gate verdict.
 | `missing-license` - no license file, reported UNKNOWN, never CLEAR | REVIEW |
 
 Every finding carries `file:line` and a short verbatim excerpt.
-Full verbatim MIT, Apache-2.0 (including the patent-termination
-clause), BSD-2-Clause, and GPL-3.0 texts stay CLEAR; the complete
-license texts are pinned as fixtures in `test/fixtures/licenses/`
-and scanned by the test suite. Standard clauses are stripped at
-clause level, so a bespoke restriction sharing a line or paragraph
-with "AS IS" or warranty language is still reported.
+Patterns are verb frames (a prohibition or exclusion frame plus
+its object: a named party, training/AI/crawl activity, commercial
+use, a field of use), matched per sentence, so a clause wrapped
+over four or more lines is still caught and reported at the line
+it starts on. Full verbatim MIT, Apache-2.0 (including the
+patent-termination clause), BSD-2-Clause, GPL-2.0, GPL-3.0,
+LGPL-2.1, LGPL-3.0, MPL-2.0, and CC0-1.0 texts stay CLEAR; the
+complete license texts are pinned as fixtures in
+`test/fixtures/licenses/` and scanned by the test suite. Standard
+clauses and benign double negations ("nothing in this license
+prohibits ...") are stripped at clause level, so a bespoke
+restriction sharing a line or paragraph with "AS IS" or warranty
+language is still reported, and a trademark carve-out is not
+mistaken for an excluded party.
 Full rule reference: [docs/rules.md](docs/rules.md).
 
 Allowlist entries in `clausegate.json` suppress a finding only with

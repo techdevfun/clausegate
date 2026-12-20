@@ -74,11 +74,50 @@ function excerptOf(line: string): string {
   return trimmed.length > 140 ? trimmed.slice(0, 137) + "..." : trimmed;
 }
 
+const GENERIC_SUBJECTS = new Set([
+  "This",
+  "The",
+  "It",
+  "You",
+  "Use",
+  "Software",
+  "Program",
+  "Work",
+  "Code",
+  "License",
+  "Licence",
+  "Grant",
+  "Permission",
+  "Licensee",
+  "Licensor",
+  "User",
+  "Users",
+  "Recipient",
+  "Recipients",
+  "Anyone",
+  "Contributor",
+  "Contributors",
+]);
+
 function extractParty(line: string): string | undefined {
   const name = String.raw`"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})`;
   const patterns = [
     new RegExp(
       String.raw`(?:[Ee]xcluded|[Pp]rohibited|[Dd]enied) [Pp]art(?:y|ies)\s*(?:is|are|:|-)?\s*` +
+        name,
+    ),
+    // "The following parties are not licensed: Northwind ..."
+    new RegExp(
+      String.raw`\b[Ff]ollowing (?:parties|entities|organizations|organisations|companies|persons|users) (?:are|is) (?:not licensed|not permitted|not allowed|excluded|prohibited|barred|banned)\s*:\s*` +
+        name,
+    ),
+    // "Use by Northwind Model Labs is strictly prohibited."
+    new RegExp(
+      String.raw`\b(?:[Uu]se|[Aa]ccess)(?: of [^.]{0,40}?)? by\s+` + name,
+    ),
+    // "This license does not cover/extend to/include Northwind."
+    new RegExp(
+      String.raw`\b(?:[Ll]icen[cs]e|[Gg]rant|[Pp]ermission) (?:does|shall|will) not (?:cover|extend to|include|apply to)\s+` +
         name,
     ),
     new RegExp(
@@ -88,8 +127,10 @@ function extractParty(line: string): string | undefined {
     new RegExp(String.raw`\bexcludes\s+` + name),
     new RegExp(String.raw`\bdoes not grant[^.]{0,60}\bto\s+` + name),
     new RegExp(String.raw`\bexcept (?:for )?` + name),
-    // "<Party> and its affiliates are excluded from this grant."
-    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:is|are) excluded from/i,
+    // Subject frames: "<Party> is not eligible / is barred from /
+    // may not use / is not covered by / is not a licensee ..."
+    // and "<Party> and its affiliates are excluded from ..."
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are) (?:not (?:eligible|entitled|licensed|permitted|allowed|authorized|covered)|barred|banned|excluded|prohibited|forbidden)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run))/,
     // Lowercase party after a grant-to-everyone shape.
     /\bexcept (?:for )?([a-z][\w&.'-]*(?: [a-z][\w&.'-]*){0,3}?)(?:\.|,| and\b| or\b|$)/,
   ];
@@ -98,7 +139,9 @@ function extractParty(line: string): string | undefined {
     if (match?.[1]) {
       // A name token can swallow the sentence-ending period and
       // the next capitalized word ("Labs. This ..."); cut there.
-      return (match[1].split(". ")[0] as string).replace(/[.,;:]$/, "");
+      const party = (match[1].split(". ")[0] as string).replace(/[.,;:]$/, "");
+      if (GENERIC_SUBJECTS.has(party.split(" ")[0] as string)) continue;
+      return party;
     }
   }
   return undefined;
@@ -129,7 +172,7 @@ function matchingRules(text: string): string[] {
     // mention of training in a grant does not flag.
     if (rule.id === "ai-training-ban") {
       const prohibits =
-        /(may not|must not|shall not|prohibit\w*|forbid\w*|not permitted|not allowed|not be used|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|without (prior )?(written )?permission|excluded|banned)/i.test(
+        /(do not|may not|must not|shall not|never|prohibit\w*|forbid\w*|not permitted|not allowed|not be used|not for use in|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|without (prior )?(written )?permission|excluded|banned)/i.test(
           scanned,
         );
       if (!prohibits) continue;
@@ -139,59 +182,153 @@ function matchingRules(text: string): string[] {
   return matched;
 }
 
+interface Segment {
+  text: string;
+  /** 1-based line where the sentence starts. */
+  line: number;
+  paragraph: number;
+}
+
+const ABBREVIATIONS = new Set([
+  "e.g",
+  "i.e",
+  "etc",
+  "vs",
+  "inc",
+  "corp",
+  "ltd",
+  "co",
+  "no",
+  "fig",
+  "sec",
+  "al",
+]);
+
+/**
+ * Split license text into sentence segments. Wrapped lines are
+ * joined within their paragraph until a sentence terminator or a
+ * blank line, however many lines that takes (a fixed two- or
+ * three-line window misses a clause wrapped at 80 columns over
+ * four or more lines). Colon lists stay in one segment, so
+ * "The following parties are not licensed:" keeps the party named
+ * on the next line. Each segment keeps the line it starts on, so
+ * findings report the clause's first line.
+ */
+function segmentsOf(text: string): Segment[] {
+  const lines = text.split(/\r?\n/);
+  const segments: Segment[] = [];
+  let paragraph = -1;
+  let parts: { text: string; line: number }[] = [];
+  const flush = (): void => {
+    if (parts.length === 0) return;
+    paragraph += 1;
+    let joined = "";
+    const starts: { offset: number; line: number }[] = [];
+    for (const part of parts) {
+      if (joined.length > 0) joined += " ";
+      starts.push({ offset: joined.length, line: part.line });
+      joined += part.text;
+    }
+    const lineAt = (offset: number): number => {
+      let line = starts[0]?.line ?? 1;
+      for (const start of starts) {
+        if (start.offset <= offset) line = start.line;
+      }
+      return line;
+    };
+    let begin = 0;
+    const boundary = /[.!?]+["')\]]*(?=\s+[A-Z"'(]|\s*$)/g;
+    let match: RegExpExecArray | null;
+    while ((match = boundary.exec(joined)) !== null) {
+      const end = match.index + match[0].length;
+      const before = joined.slice(begin, match.index);
+      const lastWord = (before.split(/\s+/).pop() ?? "").toLowerCase();
+      // "Globex Inc. is ..." and "U.S. Government" are not
+      // sentence ends; a single capital is an initial.
+      if (
+        ABBREVIATIONS.has(lastWord) ||
+        /^[a-z]$/.test(lastWord) ||
+        /^[a-z](\.[a-z])+$/.test(lastWord)
+      ) {
+        continue;
+      }
+      const sentence = joined.slice(begin, end).trim();
+      if (sentence) {
+        segments.push({
+          text: sentence,
+          line: lineAt(begin + joined.slice(begin).search(/\S/)),
+          paragraph,
+        });
+      }
+      begin = end;
+    }
+    const rest = joined.slice(begin).trim();
+    if (rest) {
+      segments.push({
+        text: rest,
+        line: lineAt(begin + joined.slice(begin).search(/\S/)),
+        paragraph,
+      });
+    }
+    parts = [];
+  };
+  lines.forEach((raw, index) => {
+    const trimmed = raw.trim().replace(/\s+/g, " ");
+    if (trimmed === "") {
+      flush();
+      return;
+    }
+    // A short heading line with no terminator ("Restrictions")
+    // must not merge into the first sentence after it and shift
+    // that sentence's start line. Narrow on purpose: at most
+    // three words, no clause keywords, next line capitalized.
+    const prev = parts[parts.length - 1];
+    if (prev && /^[A-Z]/.test(trimmed)) {
+      const words = prev.text.split(" ");
+      const headingLike =
+        words.length <= 3 &&
+        !/[.,;:]$/.test(prev.text) &&
+        !/\b(use|grant\w*|cover\w*|exclud\w*|licen[cs]e|rights|may|shall|must|not|prohibit\w*|train\w*|crawl\w*|commercial|only|except|following|part\w+|for|to|of|the|a|an|and|or|with|by|in|on|under|as|is|are|be)\b/i.test(
+          prev.text,
+        );
+      if (headingLike) flush();
+    }
+    parts.push({ text: trimmed, line: index + 1 });
+  });
+  flush();
+  return segments;
+}
+
 /** Scan one license-like text. Exported for unit tests. */
 export function scanLicenseText(file: string, text: string): Finding[] {
   const findings: Finding[] = [];
-  const lines = text.split(/\r?\n/);
-  const perLine = lines.map((line) => matchingRules(line));
-  const push = (ruleId: string, index: number, excerpt: string): void => {
-    const rule = RULES.find((candidate) => candidate.id === ruleId);
-    if (!rule) return;
-    const finding: Finding = {
-      rule: rule.id,
-      severity: rule.severity,
-      file,
-      line: index + 1,
-      excerpt: excerptOf(excerpt),
-      message: rule.title,
-    };
-    if (rule.id === "excluded-party") {
-      const party = extractParty(excerpt);
+  const seen = new Set<string>();
+  for (const segment of segmentsOf(text)) {
+    for (const ruleId of matchingRules(segment.text)) {
+      const rule = RULES.find((candidate) => candidate.id === ruleId);
+      if (!rule) continue;
+      const party =
+        rule.id === "excluded-party" ? extractParty(segment.text) : undefined;
+      // One clause, one finding: the same rule restated in the
+      // same paragraph (for excluded-party, about the same party)
+      // is reported once, at its first sentence.
+      const key = [
+        segment.paragraph,
+        rule.id,
+        rule.id === "excluded-party" ? (party ?? "").toLowerCase() : "",
+      ].join("|");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const finding: Finding = {
+        rule: rule.id,
+        severity: rule.severity,
+        file,
+        line: segment.line,
+        excerpt: excerptOf(segment.text),
+        message: rule.title,
+      };
       if (party) finding.party = party;
-    }
-    findings.push(finding);
-  };
-  lines.forEach((line, index) => {
-    for (const ruleId of perLine[index] ?? []) push(ruleId, index, line);
-  });
-  // Wrapped clauses: a restriction split across lines matches no
-  // single line alone. Check joined two- and three-line windows,
-  // attributed to the first line, only when no line in the window
-  // already matched that rule and no finding for it sits inside
-  // the window (dedupe: one clause, one finding).
-  for (const size of [2, 3]) {
-    for (let index = 0; index + size - 1 < lines.length; index += 1) {
-      const window = lines.slice(index, index + size);
-      const joined = window
-        .map((line, offset) => (offset === 0 ? line : line.trim()))
-        .join(" ");
-      for (const ruleId of matchingRules(joined)) {
-        // One clause, one finding: a finding for the same rule on
-        // or next to the window (per-line or a smaller window)
-        // already reports this clause.
-        const alreadyInWindow = findings.some(
-          (finding) =>
-            finding.rule === ruleId &&
-            finding.line >= index &&
-            finding.line <= index + size + 1,
-        );
-        const perLineHit = window.some((_, offset) =>
-          (perLine[index + offset] ?? []).includes(ruleId),
-        );
-        if (!alreadyInWindow && !perLineHit) {
-          push(ruleId, index, joined);
-        }
-      }
+      findings.push(finding);
     }
   }
   findings.sort((a, b) => a.line - b.line || a.rule.localeCompare(b.rule));
