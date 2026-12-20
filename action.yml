@@ -26,6 +26,10 @@ inputs:
     description: Comma-separated extra directory names to skip
     required: false
     default: ""
+  include:
+    description: Comma-separated default-skipped directories to scan anyway (vendor, node_modules, dist, .git)
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -46,6 +50,7 @@ runs:
         CG_PARTY: ${{ inputs.party }}
         CG_SARIF: ${{ inputs.sarif }}
         CG_EXCLUDE: ${{ inputs.exclude }}
+        CG_INCLUDE: ${{ inputs.include }}
       run: |
         set -eu
         cli="${{ github.action_path }}/dist/cli.js"
@@ -59,6 +64,9 @@ runs:
         fi
         if [ -n "$CG_EXCLUDE" ]; then
           args+=(--exclude "$CG_EXCLUDE")
+        fi
+        if [ -n "$CG_INCLUDE" ]; then
+          args+=(--include "$CG_INCLUDE")
         fi
         set +e
         node "$cli" "${args[@]}"

@@ -13,10 +13,12 @@ export interface RuleDef {
 
 /**
  * Pattern rules for bespoke license clauses that an SPDX identifier
- * hides. Patterns run per line over license-like files only. Standard
- * license clauses (for example the Apache patent-termination clause)
- * are whitelisted in scan.ts so verbatim MIT/Apache/BSD/GPL text
- * stays CLEAR.
+ * hides. Patterns run per line (plus joined two- and three-line
+ * windows for wrapped clauses) over license-like files only.
+ * Standard-clause spans (for example the Apache patent-termination
+ * clause) are stripped at clause level in scan.ts, so verbatim
+ * MIT/Apache/BSD/GPL text stays CLEAR without hiding a bespoke
+ * restriction that shares the line.
  */
 export const RULES: RuleDef[] = [
   {
@@ -27,11 +29,32 @@ export const RULES: RuleDef[] = [
     fix: "Check whether the named party covers you. If it does, do not adopt the dependency without written permission or a different license. If it does not, record an allow entry with owner, expiry and rationale.",
     patterns: [
       /excluded part(y|ies)/i,
-      /no (rights|license|permission|grant)[^.]{0,70}\bto\b/i,
+      /prohibited part(y|ies)/i,
+      /denied part(y|ies)/i,
+      /\b(is|are) excluded from (this|the) (grant|license|licence|permission)\b/i,
+      /\bexcluded from (this|the) (grant|license|licence)\b/i,
+      /\b(grant|license|licence|permission) excludes\b/i,
+      /\bexcludes\s+[A-Z][\w&.'-]*/,
+      // "No rights are granted to <Party>", but not GPL-3's "gives
+      // no permission to license the work in any other way": the
+      // word after "to" must not be an infinitive verb.
+      /no (rights|license|permission|grant)[^.]{0,70}\bto\s+(?!license\b|use\b|copy\b|modify\b|distribute\b|sublicense\b|sell\b|make\b|the\b)/i,
       /(rights|license|permission) (is|are) not granted to/i,
-      /not (licensed|granted) to [A-Z]/,
+      /not (licensed|granted|available) to [A-Z]/,
       /does not (apply|extend) to [A-Z]/,
+      // "does not grant any rights to <Party>" (rights/license, not
+      // "permission to use the trade names" - that is stripped as a
+      // trademark carve-out before patterns run).
+      /does not grant (any )?(rights|a license|the license|any license)\b[^.]{0,40}\bto\s+\w/i,
+      /do(es)? not confer (any )?(rights|a license)\b[^.]{0,40}\bto\s+\w/i,
+      /no grant is made to\s+\w/i,
+      /with the exception of\s+[A-Z][\w&.'-]*/,
+      /with the exception of\s+(?!the\b|a\b|an\b|those\b|these\b|that\b)[a-z][\w&.'-]*(?: [a-z][\w&.'-]*){1,3}/,
       /\bexcept (for )?(?!as\b|to\b|that\b|where\b|when\b|in\b|under\b|by\b|with\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}/,
+      // Lowercase party after a grant-to-everyone shape:
+      // "Rights are granted to everyone except northwind model labs."
+      /\b(granted|licensed|available) to\b[^.]{0,60}\bexcept (for )?(?!as\b|to\b|that\b|where\b|when\b|in\b|under\b|by\b|with\b)\w/i,
+      /\b(everyone|everybody|any person|any party|all persons|all users|all parties|the public)\b[^.]{0,40}\bexcept (for )?(?!as\b|to\b|that\b|where\b|when\b|in\b|under\b|by\b|with\b)\w/i,
     ],
   },
   {
@@ -54,6 +77,15 @@ export const RULES: RuleDef[] = [
       /(model|machine learning|\bAI\b|neural)[^.]{0,70}(train|training|fine-?tun\w*|distill\w*)/i,
       /text and data mining/i,
       /(opts?[ -]?out)[^.]{0,50}(mining|training|crawl)/i,
+      // "Use of this software for machine learning is prohibited."
+      // "No use of this software in artificial intelligence systems
+      // is permitted." Prohibition context is also gated in scan.ts.
+      /(machine learning|artificial intelligence|\bAI\b)[^.]{0,60}(prohibit\w*|forbid\w*|not permitted|not allowed|banned)/i,
+      /(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)[^.]{0,60}(machine learning|artificial intelligence)/i,
+      /\bno use\b[^.]{0,80}(artificial intelligence|machine learning|\bAI\b)/i,
+      // "shall not be used for training purposes of any kind"
+      /\b(training|train)\b[^.]{0,30}\bpurposes?\b/i,
+      /(shall not|may not|must not|not) be used[^.]{0,50}\btraining\b/i,
     ],
   },
   {
@@ -63,8 +95,8 @@ export const RULES: RuleDef[] = [
     why: "The text restricts crawling, scraping, or harvesting. That can block mirrors, indexers, security scanners, and dataset builders.",
     fix: "Check whether your mirroring, indexing, or scanning use is covered. Do not crawl the source until cleared.",
     patterns: [
-      /(crawl\w*|scrap\w*|spider\w*|harvest\w*)[^.]{0,60}(prohibit\w*|forbid\w*|not permitted|may not|must not|shall not)/i,
-      /(prohibit\w*|forbid\w*|may not|must not|shall not|no)[^.]{0,40}(crawl\w*|scrap\w*|spider\w*)/i,
+      /(crawl\w*|scrap\w*|spider\w*|harvest\w*)[^.]{0,60}(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not|banned)/i,
+      /(prohibit\w*|forbid\w*|may not|must not|shall not|not allowed|no)[^.]{0,40}(crawl\w*|scrap\w*|spider\w*)/i,
     ],
   },
   {
@@ -79,6 +111,12 @@ export const RULES: RuleDef[] = [
       /solely for (use|the purpose)/i,
       /use (is )?limited to/i,
       /restricted to [^.]{0,40}use/i,
+      // "You may use this software for research purposes only."
+      // Narrow purpose list: Apache NOTICE text says "for
+      // informational purposes only" and must stay CLEAR, and
+      // noncommercial purposes are the noncommercial rule's job.
+      /\bfor (research|academic|educational|evaluation|testing|internal|personal) purposes only\b/i,
+      /\buse (this|the) (software|work|code|program)\b[^.]{0,50}\bfor [^.]{0,40}purposes only\b/i,
     ],
   },
   {
@@ -88,9 +126,12 @@ export const RULES: RuleDef[] = [
     why: "Commercial use is restricted or prohibited. A company shipping a product usually cannot rely on this grant.",
     fix: "Treat the dependency as unavailable for commercial use until you hold a commercial license.",
     patterns: [
-      /non-?commercial/i,
+      // Narrow shapes only: GPL-3 says "noncommercially" and GPL-2
+      // allows an alternative "for noncommercial distribution";
+      // neither is a noncommercial-use ban.
+      /\bnon-?commercial (purposes?|use|only|license|licence)\b/i,
       /not for commercial/i,
-      /commercial use (is )?(prohibited|not permitted|forbidden)/i,
+      /commercial use (is )?(prohibited|not permitted|forbidden|not allowed)/i,
     ],
   },
   {
@@ -104,6 +145,10 @@ export const RULES: RuleDef[] = [
       /may not (compete|offer a competing)/i,
       /competing (product|service|offering)/i,
       /must not compete/i,
+      // "build a product that competes with the Licensor"
+      /\bcompetes? with\b/i,
+      /\bcompeting with\b/i,
+      /(may not|must not|shall not)[^.]{0,70}\bcompet\w*/i,
     ],
   },
   {
@@ -231,15 +276,24 @@ export const FINGERPRINTS: { kind: string; phrases: string[] }[] = [
 ];
 
 /**
- * Standard-clause lines that must never be flagged. The Apache
- * patent-termination clause is the classic false positive for
- * exclusion scanners.
+ * Standard-clause spans that must never be flagged, stripped at
+ * clause level before patterns run: only the standard span is cut,
+ * the rest of the line is still scanned, so a bespoke restriction
+ * sharing a line or paragraph with "AS IS" / warranty / patent
+ * language is not hidden. The Apache patent-termination clause is
+ * the classic false positive for exclusion scanners, and trademark
+ * carve-outs ("No rights in or to the trademarks ... are granted")
+ * are benign only when the object really is a trademark, trade
+ * name, service mark, product name, logo, or brand.
  */
-export const STANDARD_LINE_WHITELIST: RegExp[] = [
-  /patent[^.]{0,80}terminat/i,
-  /terminat[^.]{0,80}patent/i,
-  /provided "as is"/i,
-  /without warranty of any kind/i,
-  /shall not use the trade names/i,
-  /does not grant permission to use the trade names/i,
+export const STANDARD_CLAUSE_STRIPS: RegExp[] = [
+  /patent[^.;]{0,80}terminat\w*/gi,
+  /terminat\w*[^.;]{0,80}patent/gi,
+  /provided\s+"as is"/gi,
+  /without warranty of any kind/gi,
+  /shall not use the trade names[^.;,]*/gi,
+  /does not grant permission to use the (trade ?names?|trademarks?|service marks?|product names?)(,\s*(trademarks?|service marks?|product names?|trade ?names?))*(,?\s*or\s+(product names?|trademarks?|service marks?|trade ?names?))?(\s+of the \w+)?/gi,
+  /\bno rights (in or to|in|to) the (trademarks?|trade ?names?|service marks?|product names?|logos?|brands?)(\s+of [^.;,]{0,40}?)?(\s+(are|is)\s+granted)?(\s+by this licen[cs]e)?/gi,
+  /\bnothing (in this licen[cs]e\s+)?grants?[^.;,]{0,60}\b(trademarks?|trade ?names?|service marks?|product names?|logos?|brands?)\b/gi,
+  /\bno (trademark|trade ?name|service mark|product name|logo|brand) rights?\b[^.;,]{0,60}\b(granted|conferred)\b/gi,
 ];

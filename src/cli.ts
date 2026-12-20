@@ -5,6 +5,7 @@ import {
   diffFindings,
   exitCodeOf,
   initPolicy,
+  isRealDate,
   scanTree,
   type Finding,
   type ScanOptions,
@@ -37,6 +38,8 @@ Options:
   --party <name>          Check whether a named party is excluded
   --policy <file>         Policy file (default: <path>/clausegate.json)
   --exclude <a,b>         Extra directory names to skip
+  --include <a,b>         Scan default-skipped dirs (vendor,
+                          node_modules, dist, .git) anyway
   --today <YYYY-MM-DD>    Pin the date for allowlist expiry checks
   --baseline <file>       Baseline JSON report for diff
   --help, --version
@@ -68,21 +71,41 @@ function parseArgs(argv: string[]): Args {
     "party",
     "policy",
     "exclude",
+    "include",
     "today",
     "baseline",
   ]);
+  const booleanFlags = new Set(["json", "help", "version"]);
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i] as string;
     if (arg.startsWith("--")) {
-      const name = arg.slice(2);
+      const eq = arg.indexOf("=");
+      const name = eq >= 0 ? arg.slice(2, eq) : arg.slice(2);
+      const inlineValue = eq >= 0 ? arg.slice(eq + 1) : undefined;
       if (valueFlags.has(name)) {
-        const value = argv[i + 1];
-        if (!value) throw new Error(`--${name} needs a value`);
+        const value = inlineValue ?? argv[i + 1];
+        if (!value || (inlineValue === undefined && value.startsWith("--"))) {
+          throw new Error(`--${name} needs a value`);
+        }
         flags.set(name, value);
-        i += 1;
-      } else {
+        if (inlineValue === undefined) i += 1;
+      } else if (booleanFlags.has(name)) {
+        if (inlineValue !== undefined) {
+          throw new Error(`--${name} takes no value`);
+        }
         flags.set(name, true);
+      } else {
+        // A mistyped flag (for example --partyx) must fail loudly:
+        // silently ignoring it would drop the party check.
+        throw new Error(`unknown flag --${name} (see --help)`);
       }
+    } else if (
+      arg.startsWith("-") &&
+      arg !== "-" &&
+      arg !== "-h" &&
+      arg !== "-v"
+    ) {
+      throw new Error(`unknown flag ${arg} (see --help)`);
     } else {
       positional.push(arg);
     }
@@ -107,6 +130,13 @@ function scanOptions(args: Args): ScanOptions {
   const exclude = args.flags.get("exclude");
   if (typeof exclude === "string") {
     options.exclude = exclude
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+  const include = args.flags.get("include");
+  if (typeof include === "string") {
+    options.include = include
       .split(",")
       .map((part) => part.trim())
       .filter(Boolean);
@@ -165,6 +195,17 @@ function main(argv: string[]): number {
     }
   }
 
+  if (args.positional.length > 1) {
+    console.error(
+      `error: unexpected extra argument "${args.positional[1]}" (see --help)`,
+    );
+    return 2;
+  }
+  const todayFlag = args.flags.get("today");
+  if (typeof todayFlag === "string" && !isRealDate(todayFlag)) {
+    console.error("error: --today must be a real date in YYYY-MM-DD form");
+    return 2;
+  }
   const root = args.positional[0] ?? ".";
   const failOn = args.flags.get("fail-on");
   const failOnValue = typeof failOn === "string" ? failOn : "review";

@@ -32,7 +32,8 @@ reports. The default is `--fail-on review`.
 
 `clausegate.json` at the scan root (or `--policy <file>`) holds allow
 entries. An entry suppresses a finding only when it names the rule
-and carries an `owner`, an `expiry` date, and a `rationale`. Expired
+and carries an `owner`, a real calendar `expiry` date
+(`YYYY-MM-DD`; `9999-99-99` is invalid), and a `rationale`. Expired
 or incomplete entries suppress nothing and raise their own REVIEW
 finding. Scaffold one with `node dist/cli.js init`.
 
@@ -55,12 +56,20 @@ finding. Scaffold one with `node dist/cli.js init`.
 License-like files (`LICENSE*`, `LICENCE*`, `COPYING*`, `NOTICE*`)
 and manifests (`package.json`, `pyproject.toml`, `Cargo.toml`) in
 the tree. `.git`, `node_modules`, `dist`, and `vendor` are skipped
-by default; add more with `--exclude a,b`. Symlinks are not
-followed. Files over 1 MB are skipped.
+by default; add more with `--exclude a,b`, or scan a
+default-skipped directory anyway with `--include vendor` (also
+`node_modules`, `dist`, `.git`). Symlinks are not followed. Files
+over 1 MB are skipped. Unknown flags are a usage error (exit 2),
+never silently ignored.
 
-Verbatim standard licenses stay CLEAR: MIT, Apache-2.0 (including
-the patent-termination clause), BSD, and GPL texts are covered by
-fixture tests and a standard-clause whitelist.
+Verbatim standard licenses stay CLEAR: the full MIT, Apache-2.0
+(including the patent-termination clause), BSD-2-Clause, and
+GPL-3.0 texts are pinned in `test/fixtures/licenses/` and scanned
+by the test suite. Standard clauses ("AS IS", without warranty,
+patent termination, trademark carve-outs) are stripped at clause
+level before patterns run, so a bespoke restriction on the same
+line or in the same paragraph is still reported. Wrapped clauses
+are matched over joined two- and three-line windows.
 
 clausegate is pattern-based and reads local files only. It is not
 legal advice and does not replace a license database scanner.

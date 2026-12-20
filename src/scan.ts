@@ -9,7 +9,7 @@ import { basename, dirname, join, relative } from "node:path";
 import {
   FINGERPRINTS,
   RULES,
-  STANDARD_LINE_WHITELIST,
+  STANDARD_CLAUSE_STRIPS,
   STANDARD_SPDX,
   ruleById,
   type Severity,
@@ -56,6 +56,8 @@ export interface ScanResult {
 
 export interface ScanOptions {
   exclude?: string[];
+  /** Directory names to scan even though they are skipped by default. */
+  include?: string[];
   policyPath?: string;
   party?: string;
   today?: string;
@@ -73,20 +75,53 @@ function excerptOf(line: string): string {
 }
 
 function extractParty(line: string): string | undefined {
+  const name = String.raw`"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})`;
   const patterns = [
-    /[Ee]xcluded [Pp]art(?:y|ies)\s*(?:is|are|:|-)?\s*"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})/,
-    /(?:granted|licensed|apply|extend) to\s+"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})/,
-    /\bexcept (?:for )?"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})/,
+    new RegExp(
+      String.raw`(?:[Ee]xcluded|[Pp]rohibited|[Dd]enied) [Pp]art(?:y|ies)\s*(?:is|are|:|-)?\s*` +
+        name,
+    ),
+    new RegExp(
+      String.raw`(?:granted|licensed|apply|extend|available) to\s+` + name,
+    ),
+    new RegExp(String.raw`\bwith the exception of\s+` + name),
+    new RegExp(String.raw`\bexcludes\s+` + name),
+    new RegExp(String.raw`\bdoes not grant[^.]{0,60}\bto\s+` + name),
+    new RegExp(String.raw`\bexcept (?:for )?` + name),
+    // "<Party> and its affiliates are excluded from this grant."
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:is|are) excluded from/i,
+    // Lowercase party after a grant-to-everyone shape.
+    /\bexcept (?:for )?([a-z][\w&.'-]*(?: [a-z][\w&.'-]*){0,3}?)(?:\.|,| and\b| or\b|$)/,
   ];
   for (const pattern of patterns) {
     const match = line.match(pattern);
-    if (match?.[1]) return match[1].replace(/[.,;:]$/, "");
+    if (match?.[1]) {
+      // A name token can swallow the sentence-ending period and
+      // the next capitalized word ("Labs. This ..."); cut there.
+      return (match[1].split(". ")[0] as string).replace(/[.,;:]$/, "");
+    }
   }
   return undefined;
 }
 
+/**
+ * Cut standard-clause spans (AS IS, without warranty, patent
+ * termination, trademark carve-outs) out of the text, then scan
+ * what remains. A restriction sharing the line or paragraph with a
+ * standard clause is still seen; the standard clause itself is not
+ * flagged. Never returns an empty verdict for the whole line just
+ * because a standard phrase appears somewhere in it.
+ */
+function stripStandardClauses(text: string): string {
+  let out = text;
+  for (const strip of STANDARD_CLAUSE_STRIPS) {
+    out = out.replace(strip, " ");
+  }
+  return out;
+}
+
 function matchingRules(text: string): string[] {
-  if (STANDARD_LINE_WHITELIST.some((re) => re.test(text))) return [];
+  const scanned = stripStandardClauses(text);
   const matched: string[] = [];
   for (const rule of RULES) {
     if (rule.patterns.length === 0) continue;
@@ -94,12 +129,12 @@ function matchingRules(text: string): string[] {
     // mention of training in a grant does not flag.
     if (rule.id === "ai-training-ban") {
       const prohibits =
-        /(may not|must not|shall not|prohibit\w*|forbid\w*|not permitted|not be used|no [^.]{0,30}(training|distillation)|opts?[ -]?out|without (prior )?(written )?permission|excluded)/i.test(
-          text,
+        /(may not|must not|shall not|prohibit\w*|forbid\w*|not permitted|not allowed|not be used|no use\b|no [^.]{0,30}(training|distillation)|opts?[ -]?out|without (prior )?(written )?permission|excluded|banned)/i.test(
+          scanned,
         );
       if (!prohibits) continue;
     }
-    if (rule.patterns.some((re) => re.test(text))) matched.push(rule.id);
+    if (rule.patterns.some((re) => re.test(scanned))) matched.push(rule.id);
   }
   return matched;
 }
@@ -129,22 +164,33 @@ export function scanLicenseText(file: string, text: string): Finding[] {
   lines.forEach((line, index) => {
     for (const ruleId of perLine[index] ?? []) push(ruleId, index, line);
   });
-  // Wrapped clauses: a restriction split across two lines matches
-  // neither line alone. Check the joined pair, attributed to the
-  // first line, only when neither line already matched that rule.
-  for (let index = 0; index + 1 < lines.length; index += 1) {
-    const joined = `${lines[index] ?? ""} ${(lines[index + 1] ?? "").trim()}`;
-    for (const ruleId of matchingRules(joined)) {
-      const alreadyNearby = findings.some(
-        (finding) =>
-          finding.rule === ruleId && Math.abs(finding.line - (index + 1)) <= 1,
-      );
-      if (
-        !alreadyNearby &&
-        !(perLine[index] ?? []).includes(ruleId) &&
-        !(perLine[index + 1] ?? []).includes(ruleId)
-      ) {
-        push(ruleId, index, joined);
+  // Wrapped clauses: a restriction split across lines matches no
+  // single line alone. Check joined two- and three-line windows,
+  // attributed to the first line, only when no line in the window
+  // already matched that rule and no finding for it sits inside
+  // the window (dedupe: one clause, one finding).
+  for (const size of [2, 3]) {
+    for (let index = 0; index + size - 1 < lines.length; index += 1) {
+      const window = lines.slice(index, index + size);
+      const joined = window
+        .map((line, offset) => (offset === 0 ? line : line.trim()))
+        .join(" ");
+      for (const ruleId of matchingRules(joined)) {
+        // One clause, one finding: a finding for the same rule on
+        // or next to the window (per-line or a smaller window)
+        // already reports this clause.
+        const alreadyInWindow = findings.some(
+          (finding) =>
+            finding.rule === ruleId &&
+            finding.line >= index &&
+            finding.line <= index + size + 1,
+        );
+        const perLineHit = window.some((_, offset) =>
+          (perLine[index + offset] ?? []).includes(ruleId),
+        );
+        if (!alreadyInWindow && !perLineHit) {
+          push(ruleId, index, joined);
+        }
       }
     }
   }
@@ -253,6 +299,22 @@ function walk(root: string, skip: Set<string>): WalkResult {
   return out;
 }
 
+/** True only for a real calendar date in YYYY-MM-DD form. */
+export function isRealDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 interface AllowEntry {
   rule?: unknown;
   file?: unknown;
@@ -316,7 +378,7 @@ function applyPolicy(
     const expiry = typeof entry.expiry === "string" ? entry.expiry : "";
     const rationale =
       typeof entry.rationale === "string" ? entry.rationale : "";
-    if (!owner || !/^\d{4}-\d{2}-\d{2}$/.test(expiry) || !rationale) {
+    if (!owner || !isRealDate(expiry) || !rationale) {
       kept.push(finding);
       extra.push({
         rule: "invalid-allowlist",
@@ -356,6 +418,7 @@ export function exitCodeOf(verdict: Verdict): number {
 
 export function scanTree(root: string, options: ScanOptions = {}): ScanResult {
   const skip = new Set([...DEFAULT_SKIP, ...(options.exclude ?? [])]);
+  for (const included of options.include ?? []) skip.delete(included);
   const walked = walk(root, skip);
   let findings: Finding[] = [];
   const detected: { file: string; kind: string }[] = [];

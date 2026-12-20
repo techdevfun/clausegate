@@ -91,13 +91,18 @@ summary, and exits with the gate verdict.
 | `missing-license` - no license file, reported UNKNOWN, never CLEAR | REVIEW |
 
 Every finding carries `file:line` and a short verbatim excerpt.
-Verbatim MIT, Apache-2.0 (including the patent-termination clause),
-BSD, and GPL texts stay CLEAR; fixture tests pin that behavior.
+Full verbatim MIT, Apache-2.0 (including the patent-termination
+clause), BSD-2-Clause, and GPL-3.0 texts stay CLEAR; the complete
+license texts are pinned as fixtures in `test/fixtures/licenses/`
+and scanned by the test suite. Standard clauses are stripped at
+clause level, so a bespoke restriction sharing a line or paragraph
+with "AS IS" or warranty language is still reported.
 Full rule reference: [docs/rules.md](docs/rules.md).
 
 Allowlist entries in `clausegate.json` suppress a finding only with
-a named owner, an expiry date, and a rationale. Expired entries
-raise REVIEW again instead of waiving forever.
+a named owner, a real calendar expiry date, and a rationale.
+Expired or invalid entries raise REVIEW again instead of waiving
+forever.
 
 ## Where rivals beat us
 
@@ -119,6 +124,12 @@ raise REVIEW again instead of waiving forever.
 - Not legal advice. Findings quote the text so a human can decide.
 - Local files only: it does not fetch registries, resolve dependency
   graphs, or read licenses inside archives and binaries.
+- `.git`, `node_modules`, `dist`, and `vendor` are skipped by
+  default, so a restriction that only lives in a vendored or
+  installed dependency is not seen. Add more skips with
+  `--exclude a,b`, or scan a default-skipped directory anyway with
+  `--include vendor` (also `node_modules`, `dist`, `.git`). To gate
+  a dependency, scan its own directory or include it explicitly.
 - Manifest parsing covers `package.json`, `pyproject.toml`, and
   `Cargo.toml` license fields. Other ecosystems are read through
   their license files only.

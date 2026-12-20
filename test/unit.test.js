@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -7,6 +7,7 @@ import {
   detectFingerprint,
   diffFindings,
   exitCodeOf,
+  isRealDate,
   parseDeclared,
   scanLicenseText,
   scanTree,
@@ -400,4 +401,197 @@ test("restriction wrapped across two lines is still flagged", () => {
     "or distill any machine learning model.\n";
   const found = scanLicenseText("LICENSE", text);
   assert.ok(found.some((f) => f.rule === "ai-training-ban" && f.line === 1));
+});
+
+// --- Gap-fill regression cases: standard phrasings of the exact
+// clause classes clausegate claims to catch. Each case below was a
+// false CLEAR (or false EXCLUDED) before the pattern expansion.
+
+const EXCLUDED_PHRASINGS = [
+  "Northwind Model Labs and its affiliates are excluded from this grant.",
+  "This license does not grant any rights to Northwind Model Labs or its affiliates.",
+  "Permission is hereby granted to any person obtaining a copy, with the exception of Northwind Model Labs, to use this software.",
+  "This grant excludes Northwind Model Labs and all of its affiliates.",
+  "This license is not available to Northwind Model Labs.",
+  "Prohibited Party: Northwind Model Labs. The grant does not cover them.",
+  "Rights are granted to everyone except northwind model labs.",
+  "no rights are granted to northwind model labs under this license.",
+];
+
+for (const phrasing of EXCLUDED_PHRASINGS) {
+  test(`excluded-party phrasing is flagged: ${phrasing.slice(0, 48)}`, () => {
+    const found = scanLicenseText("LICENSE", phrasing);
+    assert.ok(found.some((f) => f.rule === "excluded-party"));
+    assert.equal(verdictOf(found), "EXCLUDED");
+  });
+}
+
+test("party name is extracted from are-excluded and exception phrasings", () => {
+  const a = scanLicenseText(
+    "LICENSE",
+    "Northwind Model Labs and its affiliates are excluded from this grant.",
+  );
+  assert.match(a[0].party, /Northwind/);
+  const b = scanLicenseText(
+    "LICENSE",
+    "Permission is granted to any person, with the exception of Northwind Model Labs.",
+  );
+  assert.match(b[0].party, /Northwind/);
+});
+
+const REVIEW_PHRASINGS = [
+  [
+    "ai-training-ban",
+    "Use of this software for machine learning is prohibited.",
+  ],
+  [
+    "ai-training-ban",
+    "This software shall not be used for training purposes of any kind.",
+  ],
+  [
+    "ai-training-ban",
+    "No use of this software in artificial intelligence systems is permitted.",
+  ],
+  ["crawl-ban", "Scraping this project is not allowed."],
+  ["field-of-use", "You may use this software for research purposes only."],
+  [
+    "no-competing-use",
+    "You may not use this software to build a product that competes with the Licensor.",
+  ],
+];
+
+for (const [rule, phrasing] of REVIEW_PHRASINGS) {
+  test(`${rule} phrasing is flagged: ${phrasing.slice(0, 48)}`, () => {
+    assert.ok(rules(phrasing).includes(rule));
+  });
+}
+
+test("AI ban wrapped across three lines is still flagged once", () => {
+  const text =
+    "The software may not be used\n" +
+    "in any way whatsoever to\n" +
+    "train a machine learning model.\n";
+  const found = scanLicenseText("LICENSE", text);
+  assert.equal(found.filter((f) => f.rule === "ai-training-ban").length, 1);
+  assert.equal(found[0].line, 1);
+});
+
+test("standard clause on the same line does not hide a restriction", () => {
+  assert.ok(
+    rules(
+      "Excluded Party: Northwind Model Labs. This software is provided without warranty of any kind.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      'You may not use this software to train a machine learning model. THE SOFTWARE IS PROVIDED "AS IS".',
+    ).includes("ai-training-ban"),
+  );
+  assert.ok(
+    rules(
+      'Excluded Party: Northwind Model Labs. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.',
+    ).includes("excluded-party"),
+  );
+  // Same sentence, comma-joined: only the standard span is cut.
+  assert.ok(
+    rules(
+      'Excluded Party: Northwind Model Labs, provided "AS IS" without warranty of any kind.',
+    ).includes("excluded-party"),
+  );
+  // Patent-termination language sharing the line hides nothing.
+  assert.ok(
+    rules(
+      "Excluded Party: Northwind Model Labs. Any patent licenses granted to You shall terminate if You institute patent litigation.",
+    ).includes("excluded-party"),
+  );
+});
+
+test("trademark carve-out is not an excluded party", () => {
+  assert.deepEqual(
+    rules(
+      "No rights in or to the trademarks of the Licensor are granted by this License.",
+    ),
+    [],
+  );
+  assert.deepEqual(
+    rules(
+      "This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work.",
+    ),
+    [],
+  );
+  // The carve-out is object-scoped: rights in the software itself,
+  // or an exclusion after the trademark clause, still flags.
+  assert.ok(
+    rules(
+      "No rights in or to the software are granted to Northwind Model Labs.",
+    ).includes("excluded-party"),
+  );
+  assert.ok(
+    rules(
+      "No rights in or to the trademarks of the Licensor are granted. Northwind Model Labs is excluded from this grant.",
+    ).includes("excluded-party"),
+  );
+});
+
+test("BSD endorsement clause is not flagged", () => {
+  assert.deepEqual(
+    rules(
+      "Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.",
+    ),
+    [],
+  );
+});
+
+// Full verbatim standard license texts, pinned as fixtures so a
+// pattern expansion cannot silently start flagging them.
+for (const name of ["MIT", "Apache-2.0", "BSD-2-Clause", "GPL-3.0"]) {
+  test(`verbatim ${name} fixture text produces no findings`, () => {
+    const text = readFileSync(
+      new URL(`./fixtures/licenses/${name}.txt`, import.meta.url),
+      "utf8",
+    );
+    assert.ok(text.length > 1000, "fixture is a full license text");
+    assert.deepEqual(scanLicenseText("LICENSE", text), []);
+  });
+}
+
+test("allowlist expiry must be a real calendar date", () => {
+  assert.equal(isRealDate("2027-06-01"), true);
+  assert.equal(isRealDate("2028-02-29"), true);
+  assert.equal(isRealDate("9999-99-99"), false);
+  assert.equal(isRealDate("2027-02-30"), false);
+  assert.equal(isRealDate("2027-13-01"), false);
+  assert.equal(isRealDate("01-06-2027"), false);
+  const dir = fixture({
+    LICENSE: "Excluded Party: Northwind Model Labs.\n",
+    "clausegate.json": JSON.stringify({
+      allow: [
+        {
+          rule: "excluded-party",
+          owner: "legal-reviewer",
+          expiry: "9999-99-99",
+          rationale: "never expires, allegedly",
+        },
+      ],
+    }),
+  });
+  const result = scanTree(dir, { today: "2026-12-20" });
+  assert.equal(result.verdict, "EXCLUDED");
+  assert.ok(result.findings.some((f) => f.rule === "invalid-allowlist"));
+  assert.equal(result.allowed.length, 0);
+});
+
+test("include re-scans a default-skipped directory", () => {
+  const dir = fixture({
+    LICENSE: MIT,
+    "vendor/dep/LICENSE": "Excluded Party: Northwind Model Labs.\n",
+    "node_modules/dep/LICENSE": "Excluded Party: Northwind Model Labs.\n",
+    "dist/LICENSE": "Excluded Party: Northwind Model Labs.\n",
+  });
+  assert.equal(scanTree(dir).verdict, "CLEAR");
+  assert.equal(scanTree(dir, { include: ["vendor"] }).verdict, "EXCLUDED");
+  assert.equal(
+    scanTree(dir, { include: ["node_modules", "dist"] }).verdict,
+    "EXCLUDED",
+  );
 });

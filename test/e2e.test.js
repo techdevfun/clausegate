@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -154,6 +154,38 @@ test("bare path scans, --help and --version work", () => {
 test("invalid --fail-on is a usage error", () => {
   assert.equal(
     run(["scan", join(EXAMPLES, "clean"), "--fail-on", "sometimes"]).code,
+    2,
+  );
+});
+
+test("unknown flag is a usage error, not silently ignored", () => {
+  const bad = run(["scan", join(EXAMPLES, "clean"), "--partyx", "Northwind"]);
+  assert.equal(bad.code, 2);
+  assert.match(bad.err, /unknown flag --partyx/);
+  assert.equal(run(["scan", join(EXAMPLES, "clean"), "--nope"]).code, 2);
+});
+
+test("--include scans vendor, default skip stays CLEAR", () => {
+  const dir = mkdtempSync(join(tmpdir(), "clausegate-include-"));
+  writeFileSync(join(dir, "LICENSE"), "MIT License\n");
+  const vendor = join(dir, "vendor", "dep");
+  mkdirSync(vendor, { recursive: true });
+  writeFileSync(join(vendor, "LICENSE"), "Excluded Party: Northwind.\n");
+  assert.equal(run(["scan", dir]).code, 0);
+  const included = run(["scan", dir, "--include", "vendor"]);
+  assert.equal(included.code, 1);
+  assert.match(included.out, /verdict: EXCLUDED/);
+});
+
+test("--flag=value form works and bad --today is a usage error", () => {
+  const ok = run([
+    "scan",
+    join(EXAMPLES, "excluded-party"),
+    "--party=Northwind",
+  ]);
+  assert.match(ok.out, /IS named as excluded/);
+  assert.equal(
+    run(["scan", join(EXAMPLES, "clean"), "--today", "9999-99-99"]).code,
     2,
   );
 });
