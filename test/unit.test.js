@@ -2897,3 +2897,288 @@ for (const phrasing of FRAME9_CLEAR) {
     assert.deepEqual(rules(phrasing), [], phrasing);
   });
 }
+
+// Round 10 families: Elastic/SSPL source-available service
+// object (make available as a service, used to provide a hosted
+// service, on behalf of a beneficiary, offering for use by a
+// beneficiary, hosted access, provide a beneficiary with
+// access, interact over a network, multi-tenant), internal-only
+// and external-use field limits, and the modal-frame MED twins
+// (commercial setting, personal purposes only, commercially
+// exploit, exploit for commercial gain, surveillance/gambling
+// field). FRAME10 is the council wording; VARIANT10 is
+// independently worded per family. Internal/external limits are
+// field-of-use, the same verdict as internal use only.
+const FRAME10_CASES = [
+  [
+    "source-available",
+    "You may not make this software available as a service.",
+  ],
+  [
+    "source-available",
+    "Making this software available as a service is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not make the software available as a hosted service.",
+  ],
+  [
+    "source-available",
+    "This software may not be used to provide a hosted service to others.",
+  ],
+  [
+    "source-available",
+    "You may not run this software on behalf of third parties.",
+  ],
+  [
+    "source-available",
+    "Operating this software on behalf of customers is prohibited.",
+  ],
+  [
+    "source-available",
+    "Offering this software for use by third parties is prohibited.",
+  ],
+  ["source-available", "You may not offer hosted access to this software."],
+  ["source-available", "You may not provide hosted access to customers."],
+  [
+    "source-available",
+    "Hosted access to this software by third parties is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not provide third parties with access to this software.",
+  ],
+  [
+    "source-available",
+    "Providing third parties with access to this software is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not allow third parties to interact with this software over a network.",
+  ],
+  [
+    "source-available",
+    "Third parties may not interact with this software over a network.",
+  ],
+  [
+    "source-available",
+    "You may not permit users to interact with this software over the internet.",
+  ],
+  [
+    "source-available",
+    "You may not use this software in a multi-tenant environment.",
+  ],
+  ["source-available", "Multi-tenant use of this software is prohibited."],
+  [
+    "source-available",
+    "You may not deploy this software in a multi-tenant configuration.",
+  ],
+  ["field-of-use", "You may only use this software internally."],
+  ["field-of-use", "External use of this software is prohibited."],
+  ["field-of-use", "This software may not be used outside your organization."],
+  ["field-of-use", "Use outside your company is prohibited."],
+  ["field-of-use", "You may not use this software outside your company."],
+  ["noncommercial", "You may not use this software in a commercial setting."],
+  ["field-of-use", "You may only use this software for personal purposes."],
+  ["noncommercial", "You may not commercially exploit this software."],
+  ["noncommercial", "You may not exploit this software for commercial gain."],
+  ["field-of-use", "You may not use this software for surveillance purposes."],
+  ["field-of-use", "You may not use this software for gambling."],
+];
+
+for (const [rule, phrasing] of FRAME10_CASES) {
+  test(`frame10 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame10 internal and external limits are field-of-use only", () => {
+  assert.deepEqual(rules("You may only use this software internally."), [
+    "field-of-use",
+  ]);
+  assert.deepEqual(rules("External use of this software is prohibited."), [
+    "field-of-use",
+  ]);
+  assert.deepEqual(
+    rules("You may not use this software outside your company."),
+    ["field-of-use"],
+  );
+});
+
+const VARIANT10 = [
+  [
+    "source-available",
+    "You shall not make this library available as a managed service.",
+  ],
+  [
+    "source-available",
+    "Making this code available as a cloud service is forbidden.",
+  ],
+  ["source-available", "This library must not be made available as a service."],
+  [
+    "source-available",
+    "You agree not to make this software available as a service.",
+  ],
+  [
+    "source-available",
+    "This license does not permit making this software available as a service.",
+  ],
+  [
+    "source-available",
+    "This code shall not be used to offer a managed service to clients.",
+  ],
+  [
+    "source-available",
+    "Use of this library to provide a cloud service is forbidden.",
+  ],
+  [
+    "source-available",
+    "You must not use this software to provide a hosted service.",
+  ],
+  ["source-available", "You shall not host this library on behalf of clients."],
+  [
+    "source-available",
+    "Deploying this code on behalf of others is not permitted.",
+  ],
+  [
+    "source-available",
+    "Operation of this software on behalf of the public is forbidden.",
+  ],
+  [
+    "source-available",
+    "You agree not to operate this software on behalf of customers.",
+  ],
+  [
+    "source-available",
+    "You shall not offer this library for use by customers.",
+  ],
+  ["source-available", "Providing this code for use by others is forbidden."],
+  ["source-available", "You must not grant managed access to this library."],
+  ["source-available", "Hosted access by customers is not permitted."],
+  ["source-available", "Providing hosted access to clients is forbidden."],
+  [
+    "source-available",
+    "You shall not provide clients with access to this code.",
+  ],
+  [
+    "source-available",
+    "Granting end users with access to this library is forbidden.",
+  ],
+  [
+    "source-available",
+    "You must not allow customers to interact with this library via the internet.",
+  ],
+  [
+    "source-available",
+    "Customers shall not interact with this code through a network.",
+  ],
+  [
+    "source-available",
+    "Interaction with this software over a network is forbidden.",
+  ],
+  [
+    "source-available",
+    "You agree not to permit anyone to interact with this code over the web.",
+  ],
+  [
+    "source-available",
+    "You shall not host this library in a multi-tenant setting.",
+  ],
+  ["source-available", "Multi-tenant deployment of this code is forbidden."],
+  [
+    "source-available",
+    "Deploying this software in a multi-tenant environment is not permitted.",
+  ],
+  [
+    "source-available",
+    "This library may not be deployed in a multi-tenancy setup.",
+  ],
+  [
+    "source-available",
+    "You must not offer multi-tenant hosting with this code.",
+  ],
+  ["field-of-use", "You shall only use this library internally."],
+  ["field-of-use", "Use this code only internally."],
+  ["field-of-use", "This software may only be used internally."],
+  ["field-of-use", "Access this library internally only."],
+  ["field-of-use", "External deployment of this code is forbidden."],
+  ["field-of-use", "You shall not deploy this library externally."],
+  ["field-of-use", "Using this code externally is not permitted."],
+  ["field-of-use", "You must not run this software outside the enterprise."],
+  ["field-of-use", "Use outside the organization is not permitted."],
+  ["field-of-use", "Deploying this library beyond your company is forbidden."],
+  ["field-of-use", "This code shall not be hosted outside your business."],
+  [
+    "field-of-use",
+    "You agree not to use this software outside your organization.",
+  ],
+  ["noncommercial", "You shall not run this library in a commercial context."],
+  ["noncommercial", "This code may not be used in a commercial environment."],
+  [
+    "noncommercial",
+    "Using this software in a commercial setting is forbidden.",
+  ],
+  ["field-of-use", "You shall only use this library for personal use."],
+  ["field-of-use", "Only use this code for personal purposes."],
+  ["noncommercial", "You shall not commercially exploit this library."],
+  ["noncommercial", "Commercially exploiting this code is forbidden."],
+  ["noncommercial", "You must not exploit this library for monetary gain."],
+  [
+    "noncommercial",
+    "Exploiting this software for financial gain is forbidden.",
+  ],
+  ["field-of-use", "Use for surveillance applications is forbidden."],
+  ["field-of-use", "Gambling use of this library is not permitted."],
+  ["field-of-use", "You shall not use this code in gambling systems."],
+];
+
+for (const [rule, phrasing] of VARIANT10) {
+  test(`variant10 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME10_CLEAR = [
+  "You may make this software available as a service.",
+  "Making this software available as a service is permitted.",
+  "Making this software available as a service is not prohibited.",
+  "Designed to be made available as a hosted service.",
+  "This software may be used to provide a hosted service to others.",
+  "You may run this software on behalf of third parties.",
+  "Operating this software on behalf of customers is permitted.",
+  "Offering this software for use by third parties is permitted.",
+  "You may offer hosted access to this software.",
+  "Hosted access to this software by third parties is permitted.",
+  "Hosted access is not prohibited.",
+  "You may provide third parties with access to this software.",
+  "Providing customers with access to this software is permitted.",
+  "Third parties may interact with this software over a network.",
+  "Users may interact with this software over the internet.",
+  "Designed for third parties to interact over a network.",
+  "You may use this software in a multi-tenant environment.",
+  "Multi-tenant use of this software is permitted.",
+  "Multi-tenant use is not prohibited.",
+  "Designed for multi-tenant deployment.",
+  "No restriction on multi-tenant use applies.",
+  "You may use this software internally and externally.",
+  "Internal and external use is permitted.",
+  "External use is not prohibited.",
+  "Use outside your company is permitted.",
+  "Use outside your organization is not prohibited.",
+  "Designed for internal and external use.",
+  "No restriction on external use applies.",
+  "Suitable for commercial environments and business purposes.",
+  "You may use this software in a commercial setting.",
+  "Personal and commercial use is permitted.",
+  "You may commercially exploit this software.",
+  "You may exploit this software for commercial gain.",
+  "You may use this software for surveillance purposes.",
+  "Gambling use of this software is permitted.",
+  "Nothing in this license prohibits SaaS use.",
+];
+
+for (const phrasing of FRAME10_CLEAR) {
+  test(`frame10 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}

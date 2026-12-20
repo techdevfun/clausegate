@@ -153,6 +153,32 @@ remote access", "hosting/deploying for external users is
 prohibited", "external users may not access a hosted instance",
 "access by external users is prohibited", "you may not
 distribute this software as a hosted product"),
+Elastic/SSPL service-object bans ("you may not make this
+software available as a service / as a hosted service",
+"making it available as a service is prohibited", "this
+software may not be used to provide a hosted service to
+others", "you may not run/operate/host/deploy this software
+on behalf of third parties/customers", "offering this
+software for use by third parties is prohibited", "you may
+not offer/provide hosted access", "hosted access by third
+parties is prohibited", "you may not provide third parties
+with access", "you may not allow third parties to interact
+with this software over a network", "third parties may not
+interact over a network / users over the internet", "you may
+not use/deploy this software in a multi-tenant environment/
+configuration", "multi-tenant use is prohibited"),
+internal-only and external-use field limits ("you may only
+use this software internally", "use only internally",
+"internal use only", "external use is prohibited", "this
+software may not be used outside your organization", "use
+outside your company is prohibited"; field-of-use, the same
+verdict as internal use only), modal-frame commercial and
+field bans ("you may not use this software in a commercial
+setting", "you may only use this software for personal
+purposes", "you may not commercially exploit this software",
+"you may not exploit this software for commercial gain",
+"you may not use this software for surveillance purposes /
+for gambling"),
 passive commercial-class and field-purpose
 bans ("this software may not be used by for-profit/commercial
 entities", "use for military purposes is prohibited"),
@@ -197,7 +223,12 @@ customers", "service bureau use is permitted / not
 prohibited", "you may host this software in the cloud",
 "remote access is permitted", "external users may access a
 hosted instance", "corporate customers may use this
-software", "use within a company is permitted") has
+software", "use within a company is permitted", "you may
+make this software available as a service", "you may run
+this software on behalf of customers", "hosted access is
+permitted", "users may interact over the internet",
+"designed for multi-tenant use", "internal and external use
+is permitted", "use outside your company is permitted") has
 no prohibition frame and stays CLEAR. Standard
 clauses and benign double negations ("nothing in this license
 prohibits/forbids ...", "does not forbid ...", "there is no

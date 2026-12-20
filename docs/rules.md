@@ -130,14 +130,30 @@ permission stays CLEAR), industry/systems field bans ("use in
 the financial services / healthcare / defense industry is
 prohibited", "use in weapons/military systems is prohibited";
 the industry list is open-ended, so the frame is the ban plus
-the industry noun), "only within your organization", and "internal
-business purposes only"; noncommercial frames cover commercial
+the industry noun), surveillance/gambling field bans ("you
+may not use this software for surveillance purposes / for
+gambling"; the sector list is deliberately short), the
+personal-purposes-only modal ("you may only use this
+software for personal purposes"), "only within your
+organization", "internal business purposes only", and the
+internal-only / external-use frame in every word order
+("you may only use this software internally", "use only
+internally", "internal use only", "external use is
+prohibited", "this software may not be used outside your
+organization", "use outside your company is prohibited";
+field-of-use, the same verdict as internal use only, while
+"internal and external use is permitted" and "use outside
+your company is permitted" stay CLEAR); noncommercial frames cover commercial
 exploitation, business use/purposes bans, commercial entities/
 users/organizations as banned subject, monetization and
 earn/generate-revenue/profit bans, financial-gain bans ("may not
 use for financial gain") and the exploit-commercially verb form
 ("may not exploit this software commercially", "commercially
-exploiting this software is prohibited"), use in a commercial product/
+exploiting this software is prohibited"), the modal-frame
+twins of the noun frames ("you may not use this software in
+a commercial setting", "you may not commercially exploit
+this software", "you may not exploit this software for
+commercial gain"), use in a commercial product/
 setting/context, the passive commercial-class frame ("this
 software may not be used by for-profit/commercial entities/
 organizations", "use by for-profit companies is prohibited";
@@ -227,16 +243,33 @@ customers is prohibited", "you may not provide/allow remote
 access"), the external-user frame ("hosting/deploying for
 external users is prohibited", "external users may not
 access a hosted instance", "access by external users is
-prohibited"), and the hosted-product object ("you may not
-distribute this software as a hosted product/service");
+prohibited"), the hosted-product object ("you may not
+distribute this software as a hosted product/service"), and
+the Elastic/SSPL service object ("you may not make this
+software available as a service / as a hosted service",
+"making it available as a service is prohibited", "this
+software may not be used to provide a hosted service to
+others", "you may not run/operate/host/deploy this software
+on behalf of third parties/customers", "offering this
+software for use by third parties is prohibited", "you may
+not offer/provide hosted access", "hosted access by third
+parties is prohibited", "you may not provide third parties
+with access", "you may not allow third parties to interact
+with this software over a network", "third parties may not
+interact over a network", "you may not use/deploy this
+software in a multi-tenant environment/configuration",
+"multi-tenant use is prohibited");
 permissions such as "you may operate this
 software as a hosted service", "you may deploy this
 software for customers", "you may provide services to
 customers", "service bureau use is permitted / not
 prohibited", "you may host this software in the cloud",
 "remote access is permitted", "external users may access a
-hosted instance", "production use is permitted"
-and "third-party access is permitted" stay CLEAR);
+hosted instance", "production use is permitted",
+"third-party access is permitted", "you may make this
+software available as a service", "hosted access is
+permitted", "users may interact over the internet" and
+"designed for multi-tenant use" stay CLEAR);
 revenue-
 threshold and user-cap paid gates, read-but-not-run terms, and
 deploy/deployment-to-production bans; competing frames cover the
