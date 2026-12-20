@@ -95,7 +95,12 @@ extend to X", "the rights granted herein do not extend/cover X",
 "no rights herein extend to X") and the void form ("this license
 is void as to X", "shall be void with respect to X", "null and
 void in respect of X") are the same exclusion; "is not void as
-to X" affirms the grant and stays CLEAR. A competitor
+to X" affirms the grant and stays CLEAR. The no-rights verb
+synonyms are the same frame ("X acquires/obtains/holds/gains/
+gets/takes no rights under this license", "X is granted no
+rights", "no rights are acquired/obtained by X"); a
+trademark-only carve-out ("X acquires no rights in the
+trademarks ...") stays CLEAR. A competitor
 class is not a named party: "direct competitors may not use this
 software" flags `no-competing-use` REVIEW, not `excluded-party`.
 The prohibition frame is shared across every rule instead of
@@ -113,7 +118,11 @@ is a permission and is stripped), "solely/only for <purpose>",
 students/teachers are licensed/permitted/allowed to use ..." and
 "may/can only be used by/for ...", "permitted use: research
 only", "covers research and nothing else", government/classroom
-class bans, "only within your organization", and "internal
+class bans, field-purpose bans in any word order ("you may not
+use this software for military purposes", "this software may
+not be used for military purposes", "use for military
+purposes / in military applications is prohibited"; a
+permission stays CLEAR), "only within your organization", and "internal
 business purposes only"; noncommercial frames cover commercial
 exploitation, business use/purposes bans, commercial entities/
 users/organizations as banned subject, monetization and
@@ -121,7 +130,13 @@ earn/generate-revenue/profit bans, financial-gain bans ("may not
 use for financial gain") and the exploit-commercially verb form
 ("may not exploit this software commercially", "commercially
 exploiting this software is prohibited"), use in a commercial product/
-setting/context, sell/charge-a-fee bans (charging for support or
+setting/context, the passive commercial-class frame ("this
+software may not be used by for-profit/commercial entities/
+organizations", "use by for-profit companies is prohibited";
+"may be used by for-profit entities" stays CLEAR),
+embed/include in a commercial product or a product you sell,
+charging fees for services based on/using the software,
+sell/charge-a-fee bans (charging for support or
 warranty stays CLEAR), for-profit/revenue use, companies-must-pay
 and at-work gates, and a license or bare subscription being
 required for production or commercial use in either word order;
@@ -142,12 +157,29 @@ internet", "providing it as a service over a network is
 prohibited", "offer the functionality to third parties"), which
 require a prohibition frame, so a benign SaaS mention ("you may
 offer it as SaaS", deployment documentation) stays CLEAR;
+the hosted/third-party/production frame in either word order
+("you may not operate/run/use this software as a hosted/
+managed/cloud/platform service", "operating this software as
+a hosted service is prohibited", "you may not provide/offer
+hosted services using this software", "you may not provide
+services to third parties", "make this software available to
+others as a cloud service" under a ban, "deploy/operate/host
+for third parties", "you may not allow/permit others or
+third parties to access this software", "third-party access
+is prohibited", "production/hosted use of this software is
+prohibited", "use/running this software in production is
+prohibited", "you may not use this software in a production
+environment"; permissions such as "you may operate this
+software as a hosted service", "production use is permitted"
+and "third-party access is permitted" stay CLEAR);
 revenue-
 threshold and user-cap paid gates, read-but-not-run terms, and
 deploy/deployment-to-production bans; competing frames cover the
 rival object in either order ("developing a rival product is
 prohibited"), the competitor subject, and substitute-product
-bans; crawl frames cover automated querying and index/mirror
+bans; crawl frames cover automated querying, automated-extraction
+bans ("automated extraction of content from this repository
+is prohibited"; a benign extraction feature stays CLEAR) and index/mirror
 verb bans; standalone data-mining bans ("data mining of this
 repository is prohibited", "you may not data mine this
 repository") flag under `ai-training-ban` next to text-and-data-

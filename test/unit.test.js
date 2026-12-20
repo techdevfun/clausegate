@@ -2131,3 +2131,301 @@ test("frame6 clear: is-not-prohibited stops at a real ban or exception", () => {
     ),
   );
 });
+
+// Round 7 families: hosted/third-party/production source-available,
+// passive commercial/for-profit class and field purpose, excluded
+// no-rights verb synonyms, plus the MED embed/charging/extraction
+// frames. FRAME7 is the council wording; VARIANT7 is independently
+// worded per family.
+const FRAME7_CASES = [
+  [
+    "source-available",
+    "You may not operate this software as a hosted service for third parties.",
+  ],
+  ["source-available", "You may not run this software as a hosted service."],
+  [
+    "source-available",
+    "Operating this software as a hosted service is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not operate this software for third parties as a hosted service.",
+  ],
+  [
+    "source-available",
+    "You may not provide hosted services using this software.",
+  ],
+  [
+    "source-available",
+    "You may not offer hosted services based on this software.",
+  ],
+  [
+    "source-available",
+    "You may not use this software to provide services to third parties.",
+  ],
+  [
+    "source-available",
+    "You may not provide this software as a platform service.",
+  ],
+  [
+    "source-available",
+    "You may not make this software available to others as a cloud service.",
+  ],
+  [
+    "source-available",
+    "You may not allow others to access this software over a network.",
+  ],
+  [
+    "source-available",
+    "You may not allow third parties to access this software over the internet.",
+  ],
+  [
+    "source-available",
+    "You may not permit third-party access to this software.",
+  ],
+  ["source-available", "Third-party access to this software is prohibited."],
+  ["source-available", "Production use of this software is prohibited."],
+  ["source-available", "Use of this software in production is prohibited."],
+  ["source-available", "Running this software in production is prohibited."],
+  [
+    "source-available",
+    "You may not use this software in a production environment.",
+  ],
+  ["source-available", "Hosted use of this software is prohibited."],
+  ["source-available", "Use in a production environment is prohibited."],
+  ["noncommercial", "This software may not be used by for-profit entities."],
+  [
+    "noncommercial",
+    "This software may not be used by for-profit organizations.",
+  ],
+  ["noncommercial", "This software may not be used by commercial entities."],
+  ["field-of-use", "You may not use this software for military purposes."],
+  ["field-of-use", "This software may not be used for military purposes."],
+  ["field-of-use", "Use for military purposes is prohibited."],
+  [
+    "excluded-party",
+    "Northwind Model Labs acquires no rights under this license.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs obtains no rights under this license.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs holds no rights under this license.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs is granted no rights under this license.",
+  ],
+  ["noncommercial", "You may not embed this software in a commercial product."],
+  ["noncommercial", "You may not include this software in a product you sell."],
+  [
+    "noncommercial",
+    "Charging fees for services based on this software is prohibited.",
+  ],
+  [
+    "crawl-ban",
+    "Automated extraction of content from this repository is prohibited.",
+  ],
+];
+
+for (const [rule, phrasing] of FRAME7_CASES) {
+  test(`frame7 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame7 party extraction takes the no-rights party", () => {
+  const partyOf = (text) =>
+    scanLicenseText("LICENSE", text).find((f) => f.rule === "excluded-party")
+      ?.party;
+  assert.equal(
+    partyOf("Northwind Model Labs acquires no rights under this license."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Globex Corporation is granted no rights under this license."),
+    "Globex Corporation",
+  );
+  assert.equal(
+    partyOf(
+      "No rights are acquired by Northwind Model Labs under this license.",
+    ),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("No rights under this license are obtained by Globex Corporation."),
+    "Globex Corporation",
+  );
+});
+
+const VARIANT7 = [
+  ["source-available", "You shall not use this library as a managed service."],
+  [
+    "source-available",
+    "Running this code as a cloud service is not permitted.",
+  ],
+  ["source-available", "You must not deploy this software for third parties."],
+  ["source-available", "Hosting this software for third parties is forbidden."],
+  [
+    "source-available",
+    "You agree not to operate this software as a hosted service.",
+  ],
+  [
+    "source-available",
+    "This license does not permit providing hosted services using this code.",
+  ],
+  [
+    "source-available",
+    "Providing services to third parties with this software is prohibited.",
+  ],
+  [
+    "source-available",
+    "You shall not offer managed services based on this library.",
+  ],
+  [
+    "source-available",
+    "Access by third parties to this software is not permitted.",
+  ],
+  [
+    "source-available",
+    "You must not allow anyone to access this software over the internet.",
+  ],
+  [
+    "source-available",
+    "Nothing herein permits third-party access to this code.",
+  ],
+  ["source-available", "Production use of this library is not permitted."],
+  [
+    "source-available",
+    "You shall not run this software in a production setting.",
+  ],
+  ["source-available", "This software must not be used in production."],
+  ["source-available", "Hosted use of this code is forbidden."],
+  ["noncommercial", "This code shall not be used by commercial organizations."],
+  ["noncommercial", "Use by for-profit companies is prohibited."],
+  ["noncommercial", "For-profit entities may not use this software."],
+  [
+    "noncommercial",
+    "Commercial organizations are not permitted to use this library.",
+  ],
+  [
+    "noncommercial",
+    "This software is not licensed for use by commercial entities.",
+  ],
+  ["noncommercial", "You agree not to allow use by commercial entities."],
+  ["field-of-use", "You shall not use this code in military applications."],
+  ["field-of-use", "Use in military contexts is forbidden."],
+  ["field-of-use", "Military applications of this software are prohibited."],
+  ["field-of-use", "This library may not be used by military agencies."],
+  ["field-of-use", "You agree not to use this software for defense purposes."],
+  ["field-of-use", "This license does not permit use for military purposes."],
+  ["excluded-party", "Globex Corporation gains no rights under this license."],
+  ["excluded-party", "Northwind Model Labs gets no rights herein."],
+  [
+    "excluded-party",
+    "Globex Corporation takes no license under this agreement.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs shall acquire no rights under this license.",
+  ],
+  [
+    "excluded-party",
+    "Globex Corporation will obtain no permission to use this software.",
+  ],
+  ["excluded-party", "No license is obtained by Northwind Model Labs."],
+  [
+    "excluded-party",
+    "No permission herein is granted by this license to Globex Corporation.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its affiliates acquire no rights under this license.",
+  ],
+  ["excluded-party", "Globex Corporation holds no rights in this software."],
+  [
+    "excluded-party",
+    "Northwind Model Labs is granted no license to use this code.",
+  ],
+  [
+    "noncommercial",
+    "You shall not incorporate this library into a commercial offering.",
+  ],
+  ["noncommercial", "Embedding this software in a paid product is prohibited."],
+  [
+    "noncommercial",
+    "You agree not to include this code in a commercial application.",
+  ],
+  [
+    "noncommercial",
+    "You may not charge fees for services using this software.",
+  ],
+  [
+    "noncommercial",
+    "Charging for a service built on this library is not permitted.",
+  ],
+  [
+    "noncommercial",
+    "This license does not permit charging fees for services based on this code.",
+  ],
+  [
+    "crawl-ban",
+    "Automated extraction of data from this archive is not permitted.",
+  ],
+  [
+    "crawl-ban",
+    "You may not extract content from this repository by automated means.",
+  ],
+  ["crawl-ban", "Extraction by automated means is forbidden."],
+  [
+    "crawl-ban",
+    "You agree not to engage in automated extraction of this repository.",
+  ],
+  [
+    "crawl-ban",
+    "This license does not permit automated extraction of the content.",
+  ],
+];
+
+for (const [rule, phrasing] of VARIANT7) {
+  test(`variant7 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME7_CLEAR = [
+  "You may operate this software as a hosted service.",
+  "Offering a hosted service is permitted.",
+  "This software is a hosted service for distributed teams.",
+  "See the hosted service deployment guide for configuration.",
+  "You may provide hosted services using this software.",
+  "Production use is permitted.",
+  "Production use is not prohibited.",
+  "You may use this software in a production environment.",
+  "Hosted use of this software is permitted.",
+  "Third-party access is permitted.",
+  "You may allow third parties to access this software.",
+  "This software may be used by for-profit entities.",
+  "Use by commercial entities is permitted.",
+  "For-profit organizations may use this software.",
+  "You may use this software for military purposes.",
+  "Military use is permitted.",
+  "Use for military purposes is not prohibited.",
+  "No restriction on military use applies to this software.",
+  "Northwind Model Labs acquires rights under this license.",
+  "Northwind Model Labs is granted rights under this license.",
+  "Northwind Model Labs acquires no rights in the trademarks of the Licensor.",
+  "You may embed this software in a commercial product.",
+  "You may charge a fee for support services.",
+  "Charging fees for support services is permitted.",
+  "This library provides automated extraction of document metadata.",
+  "No prohibition on production use applies.",
+];
+
+for (const phrasing of FRAME7_CLEAR) {
+  test(`frame7 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}

@@ -124,12 +124,30 @@ license is void as to X"), SaaS and network-availability bans
 may not make this software / its functionality available to
 third parties over a network", "you may not provide access over
 the internet", "making it available as a hosted/managed service
-is prohibited"), standalone data-mining bans, bare subscription,
+is prohibited"), hosted/third-party/production bans in either word order
+("you may not operate/run this software as a hosted service",
+"you may not provide hosted services using this software",
+"you may not provide services to third parties", "you may
+not allow/permit third-party access", "production/hosted use
+of this software is prohibited", "you may not use this
+software in a production environment", "deploy/operate for
+third parties"), passive commercial-class and field-purpose
+bans ("this software may not be used by for-profit/commercial
+entities", "use for military purposes is prohibited"),
+excluded no-rights synonyms ("X acquires/obtains/holds no
+rights under this license", "X is granted no rights", "no
+rights are acquired by X"), embed-in-commercial-product and
+charging-for-services bans, automated-extraction crawl bans,
+standalone data-mining bans, bare subscription,
 payment-noun
 ("production/hosted use requires payment/a fee/a paid plan") and
 deploy-to-production gates, third-party hosted-service and
 rival/competitor bans, and sell/charge bans. A benign SaaS or
-network mention ("you may offer it as SaaS", deployment docs) has
+network mention ("you may offer it as SaaS", deployment docs), a
+permission ("you may operate this software as a hosted service",
+"production use is permitted", "third-party access is
+permitted", "this software may be used by for-profit entities",
+"you may use this software for military purposes") has
 no prohibition frame and stays CLEAR. Standard
 clauses and benign double negations ("nothing in this license
 prohibits/forbids ...", "does not forbid ...", "there is no
