@@ -1,0 +1,46 @@
+# clausegate 0.1.0 - your dependency says MIT. The text may not.
+# fixtures are synthetic (examples/): fictional parties, no real license copied
+
+$ node dist/cli.js scan examples/excluded-party --party Northwind
+clausegate 0.1.0 - scan examples/excluded-party
+scanned 2 file(s): 1 license-like, 1 manifest(s)
+declared: MIT (package.json:1)
+party check: "Northwind" IS named as excluded
+[EXCLUDED] excluded-party LICENSE:7 (party: Northwind Model Labs) - Excluded party named in the license text
+  > Excluded Party: Northwind Model Labs and its affiliates. No rights
+[REVIEW] ai-training-ban LICENSE:10 - AI training, fine-tuning, distillation or text-and-data-mining restriction
+  > The software and its documentation may not be used to train, fine-tune, or distill any machine learning model. Automated crawling of the
+[REVIEW] crawl-ban LICENSE:11 - Crawling or scraping restriction
+  > or distill any machine learning model. Automated crawling of the project site is prohibited.
+[REVIEW] mismatch package.json:1 - Metadata declares a standard license but the text restricts more
+  > declared MIT but LICENSE:7 restricts more
+verdict: EXCLUDED (exit 1)
+limits: pattern-based scan of local files only. Not legal advice. A CLEAR verdict means no known bespoke clause matched, not that counsel has approved the license.
+exit: 1
+
+$ node dist/cli.js scan examples/mismatch
+clausegate 0.1.0 - scan examples/mismatch
+scanned 2 file(s): 1 license-like, 1 manifest(s)
+declared: MIT (package.json:1)
+[REVIEW] noncommercial LICENSE:5 - Noncommercial restriction
+  > noncommercial purposes only, subject to the conditions below.
+[REVIEW] noncommercial LICENSE:7 - Noncommercial restriction
+  > Commercial use is prohibited without a separate written agreement.
+[REVIEW] licenseref LICENSE:8 - Non-standard LicenseRef identifier
+  > This grant is a LicenseRef-Synthetic-NC-1.0 style grant, not a
+[REVIEW] mismatch package.json:1 - Metadata declares a standard license but the text restricts more
+  > declared MIT but LICENSE:5 restricts more
+verdict: REVIEW (exit 2)
+limits: pattern-based scan of local files only. Not legal advice. A CLEAR verdict means no known bespoke clause matched, not that counsel has approved the license.
+exit: 2
+
+$ node dist/cli.js scan examples/clean
+clausegate 0.1.0 - scan examples/clean
+scanned 2 file(s): 1 license-like, 1 manifest(s)
+declared: MIT (package.json:1)
+detected: MIT fingerprint in LICENSE
+no bespoke exclusion or restriction clause matched
+verdict: CLEAR (exit 0)
+limits: pattern-based scan of local files only. Not legal advice. A CLEAR verdict means no known bespoke clause matched, not that counsel has approved the license.
+exit: 0
+

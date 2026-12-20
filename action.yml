@@ -1,0 +1,73 @@
+name: clausegate
+description: >-
+  Gate CI on bespoke license clauses SPDX ids hide: excluded parties,
+  AI training and crawl bans, field-of-use, noncommercial and
+  source-available terms, and metadata-versus-text mismatch. Offline,
+  reads local files only, no credentials.
+author: TECHDEV
+inputs:
+  path:
+    description: Directory tree to scan
+    required: false
+    default: "."
+  fail-on:
+    description: "Gate threshold: excluded, review or never"
+    required: false
+    default: "review"
+  party:
+    description: Optional party name to check against excluded-party clauses
+    required: false
+    default: ""
+  sarif:
+    description: Optional path to write a SARIF report for code scanning
+    required: false
+    default: ""
+  exclude:
+    description: Comma-separated extra directory names to skip
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Build clausegate from source
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts
+        npm run build
+    - name: Run clausegate gate
+      shell: bash
+      env:
+        CG_PATH: ${{ inputs.path }}
+        CG_FAIL_ON: ${{ inputs.fail-on }}
+        CG_PARTY: ${{ inputs.party }}
+        CG_SARIF: ${{ inputs.sarif }}
+        CG_EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        set -eu
+        cli="${{ github.action_path }}/dist/cli.js"
+        summary="$(mktemp)"
+        args=(scan "$CG_PATH" --fail-on "$CG_FAIL_ON" --summary "$summary")
+        if [ -n "$CG_PARTY" ]; then
+          args+=(--party "$CG_PARTY")
+        fi
+        if [ -n "$CG_SARIF" ]; then
+          args+=(--sarif "$CG_SARIF")
+        fi
+        if [ -n "$CG_EXCLUDE" ]; then
+          args+=(--exclude "$CG_EXCLUDE")
+        fi
+        set +e
+        node "$cli" "${args[@]}"
+        code=$?
+        set -e
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -s "$summary" ]; then
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit "$code"
+branding:
+  icon: file-text
+  color: purple

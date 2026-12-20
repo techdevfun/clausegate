@@ -1,2 +1,135 @@
 # clausegate
-Your dependency says MIT. The LICENSE text may say otherwise. Gate CI on bespoke license clauses SPDX ids hide: excluded parties, AI training and crawl bans, mismatch. Offline, zero deps.
+
+Your dependency says MIT. The LICENSE text may say otherwise.
+clausegate is a GitHub Action and CLI that gates CI on the bespoke
+license clauses an SPDX identifier hides: excluded parties, AI
+training and crawl bans, field-of-use and source-available terms,
+and metadata that declares a standard license the text does not grant.
+
+![clausegate demo](demo/clausegate-demo.gif)
+
+Real transcript: [demo/transcript.txt](demo/transcript.txt). The
+fixtures are synthetic, with fictional party names.
+
+## Why this exists
+
+A new breed of license grants MIT-style rights to everyone except a
+named party, and bans crawling, training, and evaluation on top. The
+package metadata still reads `MIT`, or a `LicenseRef-*` identifier
+that tells your tooling nothing. Anything that trusts the identifier
+reports the dependency as clean. clausegate reads the text.
+
+## Install from source
+
+clausegate is not published to npm yet. Install from source:
+
+```bash
+git clone https://github.com/techdevfun/clausegate.git
+cd clausegate
+npm ci
+npm run build
+node dist/cli.js scan /path/to/your/tree
+```
+
+Node 20 or newer. Zero runtime dependencies, fully offline, no
+credentials, no network calls in product code.
+
+## Use
+
+```bash
+# Scan a tree (verdict CLEAR 0, EXCLUDED 1, REVIEW 2)
+node dist/cli.js scan ./vendor/some-dependency
+
+# Are we the excluded party?
+node dist/cli.js scan . --party "Your Company"
+
+# Reports for CI
+node dist/cli.js scan . --json > clausegate-report.json
+node dist/cli.js scan . --sarif clausegate.sarif --summary summary.md
+
+# Fail only on exclusions, or only report
+node dist/cli.js scan . --fail-on excluded
+node dist/cli.js scan . --fail-on never
+
+# Regression gate against a saved baseline report
+node dist/cli.js diff . --baseline clausegate-report.json
+
+# Guidance and policy scaffold
+node dist/cli.js explain excluded-party
+node dist/cli.js playbook .
+node dist/cli.js init .
+```
+
+Scanning this repository itself needs `--exclude examples,test,demo`,
+because the examples intentionally contain exclusion clauses.
+
+### GitHub Action
+
+```yaml
+- uses: techdevfun/clausegate@main
+  with:
+    path: .
+    fail-on: review
+    party: "Your Company"
+    sarif: clausegate.sarif
+```
+
+The composite action builds from source, writes a markdown step
+summary, and exits with the gate verdict.
+
+## What it catches
+
+| Rule | Verdict |
+|---|---|
+| `excluded-party` - a named party the grant does not cover | EXCLUDED |
+| `licenseref` - non-standard `LicenseRef-*` identifier | REVIEW |
+| `ai-training-ban` - training, fine-tuning, distillation, text-and-data-mining limits | REVIEW |
+| `crawl-ban` - crawling, scraping, harvesting limits | REVIEW |
+| `field-of-use`, `noncommercial`, `no-competing-use` | REVIEW |
+| `source-available` - BUSL, Elastic License, Commons Clause, SSPL | REVIEW |
+| `mismatch` - metadata declares MIT/Apache, the text restricts more | REVIEW |
+| `missing-license` - no license file, reported UNKNOWN, never CLEAR | REVIEW |
+
+Every finding carries `file:line` and a short verbatim excerpt.
+Verbatim MIT, Apache-2.0 (including the patent-termination clause),
+BSD, and GPL texts stay CLEAR; fixture tests pin that behavior.
+Full rule reference: [docs/rules.md](docs/rules.md).
+
+Allowlist entries in `clausegate.json` suppress a finding only with
+a named owner, an expiry date, and a rationale. Expired entries
+raise REVIEW again instead of waiving forever.
+
+## Where rivals beat us
+
+- ScanCode Toolkit identifies licenses from a huge text database and
+  emits SPDX and CycloneDX. clausegate knows a dozen bespoke clause
+  shapes and nothing else. For a full license inventory, use it.
+- FOSSA and Snyk offer hosted policy workflows, snippet matching,
+  dashboards, and ecosystem coverage clausegate does not attempt.
+  They also need your code or dependency graph in their cloud and a
+  paid plan; clausegate runs offline on local files in seconds.
+- clausegate is a narrow CI gate for the clauses identifiers hide,
+  meant to sit next to those tools, not replace them.
+
+## Honest limits
+
+- Pattern-based: a bespoke clause worded in a way no pattern knows
+  will be missed. CLEAR means no known clause matched, not that
+  counsel approved the license.
+- Not legal advice. Findings quote the text so a human can decide.
+- Local files only: it does not fetch registries, resolve dependency
+  graphs, or read licenses inside archives and binaries.
+- Manifest parsing covers `package.json`, `pyproject.toml`, and
+  `Cargo.toml` license fields. Other ecosystems are read through
+  their license files only.
+
+## Roadmap
+
+- Publish to npm so the CLI installs without a clone.
+- More manifest formats (Go modules, NuGet, Maven) for mismatch checks.
+- CycloneDX output next to SARIF.
+- Pattern pack for evaluation and benchmarking restrictions.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
