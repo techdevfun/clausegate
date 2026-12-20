@@ -140,6 +140,19 @@ software is prohibited", "you may not offer this software on
 a hosted basis", "offering this software to the public over
 the internet is prohibited", "you may not make this software
 available to customers / provide access to customers"),
+beneficiary-services, service-bureau, cloud, remote-access and
+external-user bans ("you may not use this software to provide
+services to customers/others", "providing services to others is
+prohibited", "service bureau use is prohibited", "you may not
+operate this software as a service bureau", "use to offer a
+cloud service is prohibited", "you may not make this software
+available through a cloud platform", "you may not host/deploy
+this software in the cloud", "remote access by third
+parties/customers is prohibited", "you may not provide/allow
+remote access", "hosting/deploying for external users is
+prohibited", "external users may not access a hosted instance",
+"access by external users is prohibited", "you may not
+distribute this software as a hosted product"),
 passive commercial-class and field-purpose
 bans ("this software may not be used by for-profit/commercial
 entities", "use for military purposes is prohibited"),
@@ -147,11 +160,25 @@ noncommercial class-noun bans ("use by
 companies/businesses/enterprises is prohibited",
 "enterprise/corporate use of this software is prohibited",
 "use in a business is prohibited", "commercial deployment of
-this software is prohibited"),
+this software is prohibited", "use in connection with any
+commercial activity is prohibited", "use for any commercial
+activity is prohibited", "profit-making use is prohibited",
+"corporate/enterprise customers may not use this software",
+"use within a company/an enterprise is prohibited", "use
+inside a business is prohibited"; a class subject such as
+"businesses are not allowed to use this software" is REVIEW
+noncommercial, not an excluded named party),
+industry/systems field bans ("use in the financial services /
+healthcare / defense industry is prohibited", "use in weapons/
+military systems is prohibited"), substitute/competitive bans
+("use to build a substitute product / create a substitute
+service is prohibited", "offering a directly competitive
+offering is prohibited"),
 excluded no-rights synonyms ("X acquires/obtains/holds no
 rights under this license", "X is granted no rights", "no
 rights are acquired by X", "rights are withheld from X",
-"X shall have no right to use this software"),
+"X shall have no right to use this software", "X may not
+benefit from this software/license"),
 embed-in-commercial-product, selling-access and
 charging-for-services bans, automated-extraction crawl bans,
 standalone data-mining bans, bare subscription,
@@ -165,7 +192,12 @@ permission ("you may operate this software as a hosted service",
 permitted", "this software may be used by for-profit entities",
 "you may use this software for military purposes",
 "companies may use this software", "you may deploy this
-software for customers") has
+software for customers", "you may provide services to
+customers", "service bureau use is permitted / not
+prohibited", "you may host this software in the cloud",
+"remote access is permitted", "external users may access a
+hosted instance", "corporate customers may use this
+software", "use within a company is permitted") has
 no prohibition frame and stays CLEAR. Standard
 clauses and benign double negations ("nothing in this license
 prohibits/forbids ...", "does not forbid ...", "there is no

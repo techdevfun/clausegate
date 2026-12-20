@@ -97,6 +97,20 @@ const GENERIC_SUBJECTS = new Set([
   "Anyone",
   "Contributor",
   "Contributors",
+  "Businesses",
+  "Companies",
+  "Enterprises",
+  "Corporations",
+  "Customers",
+  "Clients",
+  "Organizations",
+  "Organisations",
+  "Entities",
+  "Others",
+  "Commercial",
+  "Corporate",
+  "Enterprise",
+  "Business",
 ]);
 
 function extractParty(line: string): string | undefined {
@@ -246,7 +260,7 @@ function extractParty(line: string): string | undefined {
     // Subject frames: "<Party> is not eligible / is barred from /
     // may not use / is not covered by / is not a licensee ..."
     // and "<Party> and its affiliates are excluded from ..."
-    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies))?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered|within the scope)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives? no (?:rights|licen[cs]e|permission|grant)|(?:acquires?|obtains?|holds?|gains?|gets?|takes?) no (?:rights?|licen[cs]e|permission|grant)|(?:is|are) granted no (?:rights?|licen[cs]e|permission|grant)|(?:shall|will|must|may) (?:acquire|obtain|hold|gain|get|take|receive) no (?:rights?|licen[cs]e|permission|grant)|(?:shall|will|must|may) not be an? (?:licen[cs]ee|permitted user|authori[sz]ed user)|(?:may|shall|must|will) not exercise (?:any|the|all) (?:of the )?rights?|(?:has|have) no (?:right|rights|licen[cs]e|permission) (?:to|under|in)|(?:shall|will|must) have no (?:right|rights|licen[cs]e|permission) (?:to|under|in|herein)|(?:agree|agrees|covenant|covenants|undertake|undertakes|promise|promises) not to (?:use|access|copy|distribute)|(?:shall|will|must) refrain from (?:using|accessing|copying|distributing))/,
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies))?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered|within the scope)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run|benefit from (?:this|the) (?:software|code|work|program|library|licen[cs]e|grant))|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives? no (?:rights|licen[cs]e|permission|grant)|(?:acquires?|obtains?|holds?|gains?|gets?|takes?) no (?:rights?|licen[cs]e|permission|grant)|(?:is|are) granted no (?:rights?|licen[cs]e|permission|grant)|(?:shall|will|must|may) (?:acquire|obtain|hold|gain|get|take|receive) no (?:rights?|licen[cs]e|permission|grant)|(?:shall|will|must|may) not be an? (?:licen[cs]ee|permitted user|authori[sz]ed user)|(?:may|shall|must|will) not exercise (?:any|the|all) (?:of the )?rights?|(?:has|have) no (?:right|rights|licen[cs]e|permission) (?:to|under|in)|(?:shall|will|must) have no (?:right|rights|licen[cs]e|permission) (?:to|under|in|herein)|(?:agree|agrees|covenant|covenants|undertake|undertakes|promise|promises) not to (?:use|access|copy|distribute)|(?:shall|will|must) refrain from (?:using|accessing|copying|distributing))/,
     // Possessive personnel subject: "Northwind's employees may
     // not use ..." The extracted party is the original name.
     /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)'s (?:employees|staff|personnel|contractors|agents) (?:may|shall|must|will) not (?:use|access|copy|distribute)/,

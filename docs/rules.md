@@ -101,7 +101,8 @@ gets/takes no rights under this license", "X is granted no
 rights", "no rights are acquired/obtained by X", "all
 rights are withheld from X", "rights under this license
 are withheld from X", "X shall/will have no right to use
-this software"); a
+this software", "X may not benefit from this software/
+license"); a
 trademark-only carve-out ("X acquires no rights in the
 trademarks ...") stays CLEAR. A competitor
 class is not a named party: "direct competitors may not use this
@@ -125,7 +126,11 @@ class bans, field-purpose bans in any word order ("you may not
 use this software for military purposes", "this software may
 not be used for military purposes", "use for military
 purposes / in military applications is prohibited"; a
-permission stays CLEAR), "only within your organization", and "internal
+permission stays CLEAR), industry/systems field bans ("use in
+the financial services / healthcare / defense industry is
+prohibited", "use in weapons/military systems is prohibited";
+the industry list is open-ended, so the frame is the ban plus
+the industry noun), "only within your organization", and "internal
 business purposes only"; noncommercial frames cover commercial
 exploitation, business use/purposes bans, commercial entities/
 users/organizations as banned subject, monetization and
@@ -145,7 +150,18 @@ prohibited", "use in a business / a business setting is
 prohibited", "commercial deployment of this software is
 prohibited"; "companies may use this software", "designed
 for enterprise use" and "enterprise use is permitted / not
-prohibited" stay CLEAR), embed/include in a commercial
+prohibited" stay CLEAR), the commercial-activity and
+profit-making object ("use in connection with any commercial
+activity is prohibited", "use for any commercial activity is
+prohibited", "profit-making use is prohibited"), the compound
+class frame ("corporate/enterprise/commercial customers may
+not use this software", "use by enterprise customers is
+prohibited"; a class subject such as "businesses/companies
+are not allowed to use this software" flags REVIEW
+noncommercial, never excluded-party, because a class is not
+a named party), and the within/inside-organization frame
+("use within a company/an enterprise is prohibited", "use
+inside a business is prohibited"), embed/include in a commercial
 product or a product you sell, selling access to the
 software, charging fees for services based on/using the
 software,
@@ -196,16 +212,39 @@ to the public over the internet is prohibited"), and the
 make-available/provide-access beneficiary frame ("you may
 not make this software available to customers/others",
 "you may not provide access to this software to
-customers"); permissions such as "you may operate this
+customers"), the beneficiary-services frame ("you may not
+use this software to provide/offer services to customers/
+others/clients", "providing services to others using this
+software is prohibited"), the service-bureau object
+("service bureau use is prohibited", "you may not operate
+this software as a service bureau"), the cloud object
+("use to offer a cloud service is prohibited", "you may not
+make this software available through/via a cloud platform",
+"you may not host/deploy this software in the cloud",
+"hosting in the cloud for external users is prohibited"),
+the remote-access object ("remote access by third parties/
+customers is prohibited", "you may not provide/allow remote
+access"), the external-user frame ("hosting/deploying for
+external users is prohibited", "external users may not
+access a hosted instance", "access by external users is
+prohibited"), and the hosted-product object ("you may not
+distribute this software as a hosted product/service");
+permissions such as "you may operate this
 software as a hosted service", "you may deploy this
-software for customers", "production use is permitted"
+software for customers", "you may provide services to
+customers", "service bureau use is permitted / not
+prohibited", "you may host this software in the cloud",
+"remote access is permitted", "external users may access a
+hosted instance", "production use is permitted"
 and "third-party access is permitted" stay CLEAR);
 revenue-
 threshold and user-cap paid gates, read-but-not-run terms, and
 deploy/deployment-to-production bans; competing frames cover the
 rival object in either order ("developing a rival product is
-prohibited"), the competitor subject, and substitute-product
-bans; crawl frames cover automated querying, automated-extraction
+prohibited"), the competitor subject, and substitute/
+competitive bans ("use to build a substitute product / create
+a substitute service is prohibited", "offering a directly
+competitive offering is prohibited"); crawl frames cover automated querying, automated-extraction
 bans ("automated extraction of content from this repository
 is prohibited"; a benign extraction feature stays CLEAR) and index/mirror
 verb bans; standalone data-mining bans ("data mining of this
