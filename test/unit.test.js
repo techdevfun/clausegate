@@ -1520,3 +1520,328 @@ test("frame4 clear: trademark and legal-compliance carve-outs", () => {
     [],
   );
 });
+
+// Round 5: object/subject families. The prohibition verb frame was
+// already shared; these cases pin the standard objects and subjects
+// (employees-of-X, X-and-its-affiliates, business/commercial-entity,
+// monetization, confined-to, only-group-are-licensed, payment-noun
+// gates, rival-object-first, competitor subject) plus the noun-form
+// double-negation guard ("there is no prohibition/ban on ...").
+const FRAME5_CASES = [
+  ["excluded-party", "Use by employees of Northwind Model Labs is prohibited."],
+  ["excluded-party", "Use by staff of Northwind Model Labs is not permitted."],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its affiliates are ineligible for this grant.",
+  ],
+  [
+    "excluded-party",
+    "Globex Corporation and its subsidiaries are ineligible to use this software.",
+  ],
+  [
+    "excluded-party",
+    "The following may not use this software:\n- Northwind Model Labs",
+  ],
+  ["excluded-party", "No licence is extended to Northwind Model Labs."],
+  [
+    "excluded-party",
+    "Northwind Model Labs is not within the scope of this license.",
+  ],
+  ["noncommercial", "Business use of this software is prohibited."],
+  ["noncommercial", "Use for business purposes is prohibited."],
+  ["noncommercial", "Commercial entities may not use this software."],
+  ["noncommercial", "Commercial users are not permitted to use this software."],
+  ["noncommercial", "Monetization of this software in any form is prohibited."],
+  ["noncommercial", "You may not earn revenue from this software."],
+  ["noncommercial", "You may not profit from this software."],
+  ["noncommercial", "Companies must pay a fee to use this software."],
+  ["noncommercial", "You may not use this software at work."],
+  ["field-of-use", "Use of this software is confined to academic research."],
+  ["field-of-use", "This software is confined to research use."],
+  ["field-of-use", "Use of this software is limited to academic research."],
+  ["field-of-use", "Only enrolled students are licensed to use this software."],
+  ["field-of-use", "Only teachers are licensed to use this software."],
+  ["field-of-use", "Permitted use: research only."],
+  ["field-of-use", "This license covers research use and nothing else."],
+  ["field-of-use", "Government use is not permitted."],
+  ["field-of-use", "Licensed for classroom use only."],
+  ["source-available", "Use in production requires payment."],
+  ["source-available", "Production use requires a fee."],
+  ["source-available", "Hosted use requires a paid plan."],
+  ["source-available", "Hosted use requires a paid subscription."],
+  [
+    "source-available",
+    "You may not offer this software to third parties as a service.",
+  ],
+  [
+    "source-available",
+    "Hosting this software for third parties is prohibited.",
+  ],
+  [
+    "source-available",
+    "If your annual revenue exceeds $1M, you must obtain a commercial license.",
+  ],
+  ["source-available", "Use by more than 10 users requires payment."],
+  ["source-available", "You may read the source code but may not run it."],
+  [
+    "no-competing-use",
+    "Use of this software to develop a rival offering is prohibited.",
+  ],
+  [
+    "no-competing-use",
+    "Developing a rival product with this software is prohibited.",
+  ],
+  [
+    "no-competing-use",
+    "Direct competitors of the licensor may not use this software.",
+  ],
+  ["no-competing-use", "You may not build a substitute for this software."],
+  ["crawl-ban", "Automated querying of this repository is prohibited."],
+  ["crawl-ban", "You may not index or mirror this repository."],
+];
+
+for (const [rule, phrasing] of FRAME5_CASES) {
+  test(`frame5 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame5 party extraction keeps the original name", () => {
+  const partyOf = (text) =>
+    scanLicenseText("LICENSE", text).find((f) => f.rule === "excluded-party")
+      ?.party;
+  assert.equal(
+    partyOf("Use by employees of Northwind Model Labs is prohibited."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf(
+      "Northwind Model Labs and its affiliates are ineligible for this grant.",
+    ),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Globex Corporation and its subsidiaries are denied a license."),
+    "Globex Corporation",
+  );
+  assert.equal(
+    partyOf("The following may not use this software:\n- Northwind Model Labs"),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("No licence is extended to Northwind Model Labs."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Northwind Model Labs is not within the scope of this license."),
+    "Northwind Model Labs",
+  );
+});
+
+// Independently worded variants of each round-5 family.
+const VARIANT5 = [
+  [
+    "excluded-party",
+    "Access by contractors of Globex Corporation is not permitted.",
+  ],
+  [
+    "excluded-party",
+    "Personnel of Northwind Model Labs are not licensed to use this software.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its parents are denied a license under these terms.",
+  ],
+  [
+    "excluded-party",
+    "Globex Corporation and their subsidiaries shall not be licensees under this agreement.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its affiliates have no right to use this software.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its affiliates agree not to use this software.",
+  ],
+  [
+    "excluded-party",
+    "Employees of Globex Corporation may not access the code.",
+  ],
+  ["excluded-party", "Northwind Model Labs's staff may not use this software."],
+  [
+    "excluded-party",
+    "The following are excluded from this grant:\n- Globex Corporation",
+  ],
+  ["excluded-party", "No rights are extended to Globex Corporation."],
+  [
+    "excluded-party",
+    "Globex Corporation is not within the scope of this grant.",
+  ],
+  ["excluded-party", "Use by agents of Northwind Model Labs is forbidden."],
+  [
+    "excluded-party",
+    "Northwind Model Labs and its affiliated companies are not permitted to use this software.",
+  ],
+  [
+    "excluded-party",
+    "Access by representatives of Globex Corporation is banned.",
+  ],
+  ["noncommercial", "Business purposes are not permitted under this license."],
+  ["noncommercial", "Use for business purposes is not allowed."],
+  [
+    "noncommercial",
+    "Commercial organizations are not licensed to use this software.",
+  ],
+  ["noncommercial", "Commercial companies shall not use this code."],
+  ["noncommercial", "Use by commercial users is prohibited."],
+  ["noncommercial", "Monetisation of the library is forbidden."],
+  ["noncommercial", "You shall not monetize this library."],
+  ["noncommercial", "You must not generate income from this software."],
+  ["noncommercial", "You may not derive profit from the code."],
+  ["noncommercial", "Earning revenue from this software is prohibited."],
+  ["noncommercial", "Businesses must purchase a license to use this software."],
+  ["noncommercial", "Use at work is not permitted."],
+  [
+    "noncommercial",
+    "You agree not to use this software for business purposes.",
+  ],
+  ["noncommercial", "This license does not permit business use."],
+  [
+    "field-of-use",
+    "Access to this software is confined to university researchers.",
+  ],
+  ["field-of-use", "The license is restricted to classroom instruction."],
+  ["field-of-use", "This grant is limited to evaluation purposes."],
+  [
+    "field-of-use",
+    "Only university researchers are permitted to use this software.",
+  ],
+  ["field-of-use", "Only hospital staff are allowed to access the code."],
+  ["field-of-use", "Permitted uses are limited to academic evaluation."],
+  ["field-of-use", "Permitted use is internal testing only."],
+  ["field-of-use", "This grant covers classroom use and nothing else."],
+  ["field-of-use", "For classroom use only."],
+  ["field-of-use", "Government use is prohibited."],
+  ["field-of-use", "Use by government agencies is not permitted."],
+  ["field-of-use", "This software is restricted to personal use."],
+  ["field-of-use", "Access is limited to enrolled students."],
+  [
+    "field-of-use",
+    "Only non-profit organizations are licensed to use this library.",
+  ],
+  ["source-available", "Production use requires payment."],
+  ["source-available", "Hosted use requires a subscription."],
+  ["source-available", "Deployment requires a paid plan."],
+  ["source-available", "A fee is required for hosted use."],
+  ["source-available", "Payment is required for production deployment."],
+  ["source-available", "A paid plan is required to use this software."],
+  [
+    "source-available",
+    "You shall not provide this software to third parties as a hosted service.",
+  ],
+  ["source-available", "You may not offer the library as a service."],
+  ["source-available", "You must not host this software for third parties."],
+  ["source-available", "Hosting the code for third parties is not permitted."],
+  [
+    "source-available",
+    "Organizations with annual revenue over $5M must purchase a commercial license.",
+  ],
+  [
+    "source-available",
+    "Deployment for more than 25 seats requires a paid subscription.",
+  ],
+  ["source-available", "You can view the source but must not execute it."],
+  ["source-available", "Commercial use requires a fee."],
+  [
+    "no-competing-use",
+    "Building a competing service with this code is not permitted.",
+  ],
+  ["no-competing-use", "A rival service built on this software is prohibited."],
+  ["no-competing-use", "Competitors are not licensed to use this software."],
+  ["no-competing-use", "Use by direct competitors is prohibited."],
+  [
+    "no-competing-use",
+    "Direct competitors are ineligible to use this software.",
+  ],
+  ["no-competing-use", "You shall not develop a substitute product."],
+  ["no-competing-use", "Creating a substitute offering is forbidden."],
+  ["crawl-ban", "Automated queries against this registry are prohibited."],
+  ["crawl-ban", "Mirroring this repository is prohibited."],
+  ["crawl-ban", "You must not mirror this archive."],
+  ["crawl-ban", "Indexing the contents of this repository is not allowed."],
+  ["crawl-ban", "You agree not to index or mirror this repository."],
+  ["crawl-ban", "Nothing herein permits automated querying of this service."],
+  [
+    "no-competing-use",
+    "Developing a substitute for this platform is prohibited.",
+  ],
+];
+
+for (const [rule, phrasing] of VARIANT5) {
+  test(`variant5 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME5_CLEAR = [
+  "There is no prohibition on crawling this repository.",
+  "There is no ban on crawling this repository.",
+  "There is no restriction on commercial use of this software.",
+  "There is no prohibition on training models with this code.",
+  "There is no restriction on training models with this code.",
+  "There is no ban on commercial use.",
+  "No prohibition on crawling applies to this repository.",
+  "This license imposes no restriction on business use.",
+  "Use of this software is not confined to academic research.",
+  "This software is not restricted to classroom use.",
+  "This software is not confined to research use.",
+  "You may charge a fee for support services.",
+  "You may charge for warranty and support.",
+  "You may earn revenue from providing support services.",
+  "Business use is permitted under this license.",
+  "Commercial entities may use this software.",
+  "Commercial users are permitted to use this software.",
+  "Companies must pay taxes in their jurisdiction.",
+  "Only the copyright holder is permitted to use the trademark.",
+  "Payment is required for support services.",
+  "A fee is required for warranty coverage.",
+  "Competitors may use this software on the same terms.",
+  "Competitors are permitted to use this software.",
+  "Production use does not require payment.",
+  "Hosting this software for third parties is permitted.",
+  "Employees of Northwind Model Labs may use this software.",
+  "Northwind Model Labs and its affiliates are licensed to use this software.",
+  "A subscription is required for support.",
+  "You may charge a fee for transferring a copy.",
+];
+
+for (const phrasing of FRAME5_CLEAR) {
+  test(`frame5 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
+
+test("frame5 clear: noun double negation stops at a real ban", () => {
+  assert.ok(
+    rules(
+      "There is no ban on crawling, but training models on this code is prohibited.",
+    ).includes("ai-training-ban"),
+  );
+  assert.ok(
+    rules(
+      "There is no ban on competing products, but commercial use is prohibited.",
+    ).includes("noncommercial"),
+  );
+  // The asymmetry holds: not-confined is a permission, confined
+  // to a field is a restriction, in the same sentence shape.
+  assert.deepEqual(
+    rules("Use of this software is not confined to academic research."),
+    [],
+  );
+  assert.ok(
+    rules("Use of this software is confined to academic research.").includes(
+      "field-of-use",
+    ),
+  );
+});

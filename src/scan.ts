@@ -128,6 +128,43 @@ function extractParty(line: string): string | undefined {
       String.raw`\b(?:[Pp]arties|[Ee]ntities|[Oo]rganizations|[Oo]rganisations|[Cc]ompanies|[Pp]ersons|[Uu]sers) (?:that|who) (?:shall|may|must|will) not (?:use|access|copy|distribute)\b[^:]{0,80}:\s*-?\s*` +
         name,
     ),
+    // Bare list frame: "The following may not use this
+    // software: - Northwind ..." (no list noun).
+    new RegExp(
+      String.raw`\b[Ff]ollowing (?:shall|may|must|will) not (?:use|access|copy|distribute|download|install|run)\b[^:]{0,80}:\s*-?\s*` +
+        name,
+    ),
+    new RegExp(
+      String.raw`\b[Ff]ollowing (?:are|is) (?:not licen[cs]ed|not permitted|not allowed|not authori[sz]ed|excluded|prohibited|barred|banned|denied|refused|ineligible|not eligible)\b[^:]{0,80}:\s*-?\s*` +
+        name,
+    ),
+    // "No licence/license/rights is/are extended to Northwind."
+    new RegExp(
+      String.raw`\b[Nn]o (?:licen[cs]e|rights|permission|grant) (?:is|are) extended to\s+` +
+        name,
+    ),
+    new RegExp(
+      String.raw`\b(?:licen[cs]e|rights|permission) (?:is|are) not extended to\s+` +
+        name,
+    ),
+    // Personnel subject: "Use by employees/staff of Northwind
+    // is prohibited." / "Employees of Northwind are not
+    // permitted ..." The extracted party is the named company.
+    new RegExp(
+      String.raw`\b(?:[Uu]se|[Aa]ccess)(?: of [^.]{0,40}?)? by (?:the )?(?:employees|staff|personnel|contractors|agents|representatives|officers|directors) of\s+` +
+        name,
+    ),
+    new RegExp(
+      String.raw`\b(?:[Ee]mployees|[Ss]taff|[Pp]ersonnel|[Cc]ontractors|[Aa]gents|[Rr]epresentatives) of\s+` +
+        name,
+    ),
+    // Compound subject anywhere in the sentence: "Northwind
+    // Model Labs and its affiliates/subsidiaries are
+    // ineligible ..." The extracted party is the original name.
+    new RegExp(
+      name +
+        String.raw` and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies) (?:is|are|was|were|has|have|agree|agrees|shall|will|must|may|receive|receives)\b`,
+    ),
     // "must not be made available to Northwind ..."
     new RegExp(String.raw`\bnot be made available to\s+` + name),
     // Negated-permit object: "does not permit Northwind to use"
@@ -178,7 +215,10 @@ function extractParty(line: string): string | undefined {
     // Subject frames: "<Party> is not eligible / is barred from /
     // may not use / is not covered by / is not a licensee ..."
     // and "<Party> and its affiliates are excluded from ..."
-    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) affiliates)?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives no (?:rights|licen[cs]e|permission|grant)|(?:shall|will|must|may) not be an? (?:licen[cs]ee|permitted user|authori[sz]ed user)|(?:may|shall|must|will) not exercise (?:any|the|all) (?:of the )?rights?|(?:has|have) no (?:right|rights|licen[cs]e|permission) (?:to|under|in)|(?:agrees|covenants|undertakes|promises) not to (?:use|access|copy|distribute)|(?:shall|will|must) refrain from (?:using|accessing|copying|distributing))/,
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)(?: and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies))?\s+(?:(?:is|are|was|were|has been|have been) (?:not (?:eligible|entitled|licensed|permitted|allowed|authori[sz]ed|covered|within the scope)|barred|banned|excluded|prohibited|forbidden|ineligible|denied|refused)|(?:may|shall|must|will) not (?:use|copy|distribute|access|modify|download|install|run)|(?:shall|will|must) receive no (?:rights|licen[cs]e|permission|grant)|receives? no (?:rights|licen[cs]e|permission|grant)|(?:shall|will|must|may) not be an? (?:licen[cs]ee|permitted user|authori[sz]ed user)|(?:may|shall|must|will) not exercise (?:any|the|all) (?:of the )?rights?|(?:has|have) no (?:right|rights|licen[cs]e|permission) (?:to|under|in)|(?:agree|agrees|covenant|covenants|undertake|undertakes|promise|promises) not to (?:use|access|copy|distribute)|(?:shall|will|must) refrain from (?:using|accessing|copying|distributing))/,
+    // Possessive personnel subject: "Northwind's employees may
+    // not use ..." The extracted party is the original name.
+    /^"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}?)'s (?:employees|staff|personnel|contractors|agents) (?:may|shall|must|will) not (?:use|access|copy|distribute)/,
     // Denial subject not at the sentence start: "Under these
     // terms, Northwind Model Labs is ineligible for a license."
     // Generic subjects are filtered after the match.

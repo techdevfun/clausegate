@@ -74,6 +74,17 @@ and as object ("this license does not cover X", "licensed to all
 users other than X", "X shall not be a licensee", "X may not
 exercise any rights under this license", "X has no right to use
 ...", "the following entities shall not use this software: X").
+The subject may be compound ("X and its affiliates/subsidiaries/
+parents are ineligible/denied/excluded/not licensed ...", every
+subject predicate) or the party's personnel ("use/access by
+employees/staff/personnel/contractors/agents of X is prohibited/
+not permitted", "employees of X are not licensed to use ...");
+the extracted party is always the original name X. Bare list
+frames ("the following may not use this software: X"), "no
+licence is extended to X", and "X is not within the scope of this
+license" are the same exclusion in other words. A competitor
+class is not a named party: "direct competitors may not use this
+software" flags `no-competing-use` REVIEW, not `excluded-party`.
 The prohibition frame is shared across every rule instead of
 being a per-rule verb list: modal-not, not-permitted/allowed/
 authorized, the covenant frame ("you agree/covenant/undertake/
@@ -82,16 +93,33 @@ negated-permit frame ("this license does not permit/allow/
 authorize commercial use", "nothing herein permits crawling"),
 and refrain-from ("shall refrain from training ...") all combine
 with each rule's object. Field-of-use frames cover "restricted
-to <field/institution>", "solely/only for <purpose>", "only
-<user class> may use ...", the passive "may/can only be used
-by/for ...", "only within your organization", and "internal
+to <field/institution>", "use of this software is confined/
+limited/restricted to <field>" (the negated "not confined to"
+is a permission and is stripped), "solely/only for <purpose>",
+"only <user class> may use ...", the passive "only enrolled
+students/teachers are licensed/permitted/allowed to use ..." and
+"may/can only be used by/for ...", "permitted use: research
+only", "covers research and nothing else", government/classroom
+class bans, "only within your organization", and "internal
 business purposes only"; noncommercial frames cover commercial
-exploitation, use in a commercial product/setting/context,
-sell/charge-a-fee bans, for-profit/revenue use, and a license or
-bare subscription being required for production or commercial
-use in either word order; source-available frames cover the
-bare subscription gate and deploy/deployment-to-production
-bans; a text-and-data-mining or AI-training rights reservation
+exploitation, business use/purposes bans, commercial entities/
+users/organizations as banned subject, monetization and
+earn/generate-revenue/profit bans, use in a commercial product/
+setting/context, sell/charge-a-fee bans (charging for support or
+warranty stays CLEAR), for-profit/revenue use, companies-must-pay
+and at-work gates, and a license or bare subscription being
+required for production or commercial use in either word order;
+source-available frames cover the bare subscription gate, the
+payment-noun gate in either order ("use in production requires
+payment", "production use requires a fee", "hosted use requires
+a paid plan/paid subscription", "payment is required for hosted
+use"), offer/hosting to third parties as a service, revenue-
+threshold and user-cap paid gates, read-but-not-run terms, and
+deploy/deployment-to-production bans; competing frames cover the
+rival object in either order ("developing a rival product is
+prohibited"), the competitor subject, and substitute-product
+bans; crawl frames cover automated querying and index/mirror
+verb bans; a text-and-data-mining or AI-training rights reservation
 ("all rights ... are expressly reserved", "TDM opt-out") flags
 as an AI restriction, as do plain "training on this code is not
 allowed" and "no part of this software may be used as training
@@ -105,9 +133,11 @@ in `test/fixtures/licenses/` and scanned by the test suite.
 Standard clauses ("AS IS", without warranty, patent termination,
 trademark and patent-portfolio carve-outs) and benign double
 negations ("nothing in this license prohibits/forbids ...",
-"does not forbid ...", "nothing herein shall be construed to
-prohibit ...", "nothing stops you from offering a competing
-service", "not restricted/limited to academic use") and explicit
+"does not forbid ...", "there is no prohibition/ban/restriction
+on crawling/training/commercial use", "nothing herein shall be
+construed to prohibit ...", "nothing stops you from offering a
+competing service", "not confined/restricted/limited to academic
+use") and explicit
 permissions to compete
 ("you may build products that compete with us") are stripped at
 clause level before patterns run,

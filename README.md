@@ -105,11 +105,20 @@ or use commercially"), the negated-permit frame ("this license
 does not permit/allow/authorize commercial use", "nothing herein
 permits crawling"), and refrain-from all combine with each rule's
 object, alongside passive field frames ("may only be used by
-students"), bare subscription and deploy-to-production gates, and
-sell/charge bans. Standard
+students", "only enrolled students are licensed to use ...",
+"use of this software is confined/limited to ..."), personnel and
+compound excluded subjects ("use by employees of X is prohibited",
+"X and its affiliates/subsidiaries are ineligible ..."),
+business/commercial-entity and monetization bans ("business use
+is prohibited", "commercial entities may not use ...", "you may
+not earn revenue from ..."), bare subscription, payment-noun
+("production/hosted use requires payment/a fee/a paid plan") and
+deploy-to-production gates, third-party hosted-service and
+rival/competitor bans, and sell/charge bans. Standard
 clauses and benign double negations ("nothing in this license
-prohibits/forbids ...", "does not forbid ...", "not restricted
-to academic use") and explicit permissions ("you may build
+prohibits/forbids ...", "does not forbid ...", "there is no
+prohibition/ban/restriction on crawling ...", "not confined/
+restricted to academic use") and explicit permissions ("you may build
 products that compete with us") are stripped at clause level, so a bespoke
 restriction sharing a line or paragraph with "AS IS" or warranty
 language is still reported, and a trademark carve-out is not
