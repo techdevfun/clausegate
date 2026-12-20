@@ -4,20 +4,20 @@ Every finding carries the file, the line, and a short verbatim
 excerpt. Run `node dist/cli.js explain <rule>` for the same guidance
 in the terminal.
 
-| Rule | Severity | What it catches |
-|---|---|---|
-| `excluded-party` | EXCLUDED | A named party the grant does not cover |
-| `licenseref` | REVIEW | A non-standard `LicenseRef-*` identifier |
-| `ai-training-ban` | REVIEW | Training, fine-tuning, distillation, or text-and-data-mining restrictions |
-| `crawl-ban` | REVIEW | Crawling, scraping, or harvesting restrictions |
-| `field-of-use` | REVIEW | Grants limited to a field, purpose, or user class |
-| `noncommercial` | REVIEW | Commercial use restricted or prohibited |
-| `no-competing-use` | REVIEW | Competing products or services barred |
-| `source-available` | REVIEW | BUSL, Elastic License, Commons Clause, SSPL, source-available terms |
-| `mismatch` | REVIEW | Metadata declares a standard SPDX license, the text restricts more |
-| `missing-license` | REVIEW | No license file found; verdict UNKNOWN, never guessed CLEAR |
-| `expired-allowlist` | REVIEW | An allow entry past its expiry |
-| `invalid-allowlist` | REVIEW | An allow entry missing owner, expiry, or rationale |
+| Rule                | Severity | What it catches                                                           |
+| ------------------- | -------- | ------------------------------------------------------------------------- |
+| `excluded-party`    | EXCLUDED | A named party the grant does not cover                                    |
+| `licenseref`        | REVIEW   | A non-standard `LicenseRef-*` identifier                                  |
+| `ai-training-ban`   | REVIEW   | Training, fine-tuning, distillation, or text-and-data-mining restrictions |
+| `crawl-ban`         | REVIEW   | Crawling, scraping, or harvesting restrictions                            |
+| `field-of-use`      | REVIEW   | Grants limited to a field, purpose, or user class                         |
+| `noncommercial`     | REVIEW   | Commercial use restricted or prohibited                                   |
+| `no-competing-use`  | REVIEW   | Competing products or services barred                                     |
+| `source-available`  | REVIEW   | BUSL, Elastic License, Commons Clause, SSPL, source-available terms       |
+| `mismatch`          | REVIEW   | Metadata declares a standard SPDX license, the text restricts more        |
+| `missing-license`   | REVIEW   | No license file found; verdict UNKNOWN, never guessed CLEAR               |
+| `expired-allowlist` | REVIEW   | An allow entry past its expiry                                            |
+| `invalid-allowlist` | REVIEW   | An allow entry missing owner, expiry, or rationale                        |
 
 ## Verdicts and exit codes
 
@@ -98,7 +98,10 @@ void in respect of X") are the same exclusion; "is not void as
 to X" affirms the grant and stays CLEAR. The no-rights verb
 synonyms are the same frame ("X acquires/obtains/holds/gains/
 gets/takes no rights under this license", "X is granted no
-rights", "no rights are acquired/obtained by X"); a
+rights", "no rights are acquired/obtained by X", "all
+rights are withheld from X", "rights under this license
+are withheld from X", "X shall/will have no right to use
+this software"); a
 trademark-only carve-out ("X acquires no rights in the
 trademarks ...") stays CLEAR. A competitor
 class is not a named party: "direct competitors may not use this
@@ -134,8 +137,18 @@ setting/context, the passive commercial-class frame ("this
 software may not be used by for-profit/commercial entities/
 organizations", "use by for-profit companies is prohibited";
 "may be used by for-profit entities" stays CLEAR),
-embed/include in a commercial product or a product you sell,
-charging fees for services based on/using the software,
+the class-noun frame ("use by companies/businesses/
+enterprises/corporations is prohibited", "this software may
+not be used by companies", "companies may not use this
+software", "enterprise/corporate use of this software is
+prohibited", "use in a business / a business setting is
+prohibited", "commercial deployment of this software is
+prohibited"; "companies may use this software", "designed
+for enterprise use" and "enterprise use is permitted / not
+prohibited" stay CLEAR), embed/include in a commercial
+product or a product you sell, selling access to the
+software, charging fees for services based on/using the
+software,
 sell/charge-a-fee bans (charging for support or
 warranty stays CLEAR), for-profit/revenue use, companies-must-pay
 and at-work gates, and a license or bare subscription being
@@ -169,8 +182,23 @@ third parties to access this software", "third-party access
 is prohibited", "production/hosted use of this software is
 prohibited", "use/running this software in production is
 prohibited", "you may not use this software in a production
-environment"; permissions such as "you may operate this
-software as a hosted service", "production use is permitted"
+environment"), the beneficiary frame ("you may not
+deploy/host/operate/run this software for customers/others/
+clients/the public", "hosting this software for others is
+prohibited", "deployment for third parties/customers is
+prohibited", "run this software for the benefit of third
+parties" under a ban), the hosting/deployment noun subject
+("commercial hosting / hosted deployment / hosting /
+production deployment of this software is prohibited"), the
+hosted-basis and public-offering frame ("you may not offer
+this software on a hosted basis", "offering this software
+to the public over the internet is prohibited"), and the
+make-available/provide-access beneficiary frame ("you may
+not make this software available to customers/others",
+"you may not provide access to this software to
+customers"); permissions such as "you may operate this
+software as a hosted service", "you may deploy this
+software for customers", "production use is permitted"
 and "third-party access is permitted" stay CLEAR);
 revenue-
 threshold and user-cap paid gates, read-but-not-run terms, and

@@ -81,16 +81,16 @@ summary, and exits with the gate verdict.
 
 ## What it catches
 
-| Rule | Verdict |
-|---|---|
-| `excluded-party` - a named party the grant does not cover | EXCLUDED |
-| `licenseref` - non-standard `LicenseRef-*` identifier | REVIEW |
-| `ai-training-ban` - training, fine-tuning, distillation, text-and-data-mining limits | REVIEW |
-| `crawl-ban` - crawling, scraping, harvesting limits | REVIEW |
-| `field-of-use`, `noncommercial`, `no-competing-use` | REVIEW |
-| `source-available` - BUSL, Elastic License, Commons Clause, SSPL | REVIEW |
-| `mismatch` - metadata declares MIT/Apache, the text restricts more | REVIEW |
-| `missing-license` - no license file, reported UNKNOWN, never CLEAR | REVIEW |
+| Rule                                                                                 | Verdict  |
+| ------------------------------------------------------------------------------------ | -------- |
+| `excluded-party` - a named party the grant does not cover                            | EXCLUDED |
+| `licenseref` - non-standard `LicenseRef-*` identifier                                | REVIEW   |
+| `ai-training-ban` - training, fine-tuning, distillation, text-and-data-mining limits | REVIEW   |
+| `crawl-ban` - crawling, scraping, harvesting limits                                  | REVIEW   |
+| `field-of-use`, `noncommercial`, `no-competing-use`                                  | REVIEW   |
+| `source-available` - BUSL, Elastic License, Commons Clause, SSPL                     | REVIEW   |
+| `mismatch` - metadata declares MIT/Apache, the text restricts more                   | REVIEW   |
+| `missing-license` - no license file, reported UNKNOWN, never CLEAR                   | REVIEW   |
 
 Every finding carries `file:line` and a short verbatim excerpt.
 Patterns are verb frames (a prohibition or exclusion frame plus
@@ -131,12 +131,28 @@ is prohibited"), hosted/third-party/production bans in either word order
 not allow/permit third-party access", "production/hosted use
 of this software is prohibited", "you may not use this
 software in a production environment", "deploy/operate for
-third parties"), passive commercial-class and field-purpose
+third parties"), beneficiary and hosting/deployment-noun bans
+("you may not deploy/host/operate this software for
+customers/others", "hosting this software for others is
+prohibited", "deployment for third parties is prohibited",
+"commercial hosting / hosted deployment / hosting of this
+software is prohibited", "you may not offer this software on
+a hosted basis", "offering this software to the public over
+the internet is prohibited", "you may not make this software
+available to customers / provide access to customers"),
+passive commercial-class and field-purpose
 bans ("this software may not be used by for-profit/commercial
 entities", "use for military purposes is prohibited"),
+noncommercial class-noun bans ("use by
+companies/businesses/enterprises is prohibited",
+"enterprise/corporate use of this software is prohibited",
+"use in a business is prohibited", "commercial deployment of
+this software is prohibited"),
 excluded no-rights synonyms ("X acquires/obtains/holds no
 rights under this license", "X is granted no rights", "no
-rights are acquired by X"), embed-in-commercial-product and
+rights are acquired by X", "rights are withheld from X",
+"X shall have no right to use this software"),
+embed-in-commercial-product, selling-access and
 charging-for-services bans, automated-extraction crawl bans,
 standalone data-mining bans, bare subscription,
 payment-noun
@@ -147,7 +163,9 @@ network mention ("you may offer it as SaaS", deployment docs), a
 permission ("you may operate this software as a hosted service",
 "production use is permitted", "third-party access is
 permitted", "this software may be used by for-profit entities",
-"you may use this software for military purposes") has
+"you may use this software for military purposes",
+"companies may use this software", "you may deploy this
+software for customers") has
 no prohibition frame and stays CLEAR. Standard
 clauses and benign double negations ("nothing in this license
 prohibits/forbids ...", "does not forbid ...", "there is no

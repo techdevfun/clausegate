@@ -2429,3 +2429,187 @@ for (const phrasing of FRAME7_CLEAR) {
     assert.deepEqual(rules(phrasing), [], phrasing);
   });
 }
+
+// Round 8 families: source-available beneficiary and hosting /
+// deployment noun subjects, noncommercial class nouns, plus the
+// MED withheld / shall-have-no-right / selling-access frames.
+// FRAME8 is the council wording; VARIANT8 is independently worded
+// per family.
+const FRAME8_CASES = [
+  ["source-available", "You may not deploy this software for customers."],
+  ["source-available", "You may not operate this software for customers."],
+  ["source-available", "You may not deploy this software for others."],
+  ["source-available", "You may not operate this software for others."],
+  ["source-available", "You may not host this software for others."],
+  ["source-available", "Hosting this software for others is prohibited."],
+  [
+    "source-available",
+    "You may not run this software for the benefit of third parties.",
+  ],
+  ["source-available", "Deployment for third parties is prohibited."],
+  ["source-available", "Commercial hosting of this software is prohibited."],
+  ["source-available", "Hosted deployment of this software is prohibited."],
+  ["source-available", "Hosting of this software is prohibited."],
+  ["source-available", "Production deployment of this software is prohibited."],
+  ["source-available", "You may not offer this software on a hosted basis."],
+  [
+    "source-available",
+    "Offering this software to the public over the internet is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not make this software available to customers.",
+  ],
+  [
+    "source-available",
+    "You may not provide access to this software to customers.",
+  ],
+  ["noncommercial", "Use by companies is prohibited."],
+  ["noncommercial", "Use by businesses is prohibited."],
+  ["noncommercial", "Use by enterprises is prohibited."],
+  ["noncommercial", "Enterprise use of this software is prohibited."],
+  ["noncommercial", "Corporate use of this software is prohibited."],
+  ["noncommercial", "Use of this software in a business is prohibited."],
+  ["noncommercial", "Commercial deployment of this software is prohibited."],
+  ["excluded-party", "All rights are withheld from Northwind Model Labs."],
+  [
+    "excluded-party",
+    "Rights under this license are withheld from Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs shall have no right to use this software.",
+  ],
+  ["noncommercial", "Selling access to this software is prohibited."],
+];
+
+for (const [rule, phrasing] of FRAME8_CASES) {
+  test(`frame8 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame8 party extraction takes the withheld / shall-have party", () => {
+  const partyOf = (text) =>
+    scanLicenseText("LICENSE", text).find((f) => f.rule === "excluded-party")
+      ?.party;
+  assert.equal(
+    partyOf("All rights are withheld from Northwind Model Labs."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Rights under this license are withheld from Globex Corporation."),
+    "Globex Corporation",
+  );
+  assert.equal(
+    partyOf("Northwind Model Labs shall have no right to use this software."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Globex Corporation will have no rights under this license."),
+    "Globex Corporation",
+  );
+});
+
+const VARIANT8 = [
+  ["source-available", "You shall not host this library for clients."],
+  ["source-available", "You must not run this code for the public."],
+  ["source-available", "Deploying this software for customers is forbidden."],
+  ["source-available", "Operating this library for others is not permitted."],
+  ["source-available", "Deployment for customers is not permitted."],
+  ["source-available", "Hosting for third parties is banned."],
+  ["source-available", "You agree not to deploy this software for others."],
+  [
+    "source-available",
+    "This license does not permit hosting this software for customers.",
+  ],
+  ["source-available", "Commercial hosting is not permitted."],
+  ["source-available", "Hosted deployment is forbidden."],
+  ["source-available", "Deployment of this software is prohibited."],
+  ["source-available", "You shall not provide this library on a hosted basis."],
+  [
+    "source-available",
+    "Providing this software to the public over a network is prohibited.",
+  ],
+  ["source-available", "You must not offer this code to the public."],
+  ["source-available", "You shall not make this library available to others."],
+  [
+    "source-available",
+    "Making this software available to clients is prohibited.",
+  ],
+  ["source-available", "You must not give access to this code to end users."],
+  [
+    "source-available",
+    "You may not provide customers access to this software.",
+  ],
+  ["noncommercial", "Use by corporations is not permitted."],
+  ["noncommercial", "This software may not be used by companies."],
+  ["noncommercial", "This code shall not be used by enterprises."],
+  ["noncommercial", "Companies may not use this software."],
+  ["noncommercial", "Businesses are not permitted to use this library."],
+  ["noncommercial", "This software is not licensed for use by businesses."],
+  ["noncommercial", "You agree not to allow use by companies."],
+  ["noncommercial", "Enterprise use is not permitted."],
+  ["noncommercial", "Corporate purposes are prohibited."],
+  ["noncommercial", "You may not use this software in a business."],
+  ["noncommercial", "Use in a business setting is prohibited."],
+  ["noncommercial", "Enterprise deployment of this software is forbidden."],
+  ["excluded-party", "The license is withheld from Globex Corporation."],
+  [
+    "excluded-party",
+    "All rights herein are withheld from Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Globex Corporation will have no right to access this code.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs shall have no rights under this license.",
+  ],
+  ["noncommercial", "You may not sell access to this software."],
+  ["noncommercial", "Sale of access to this library is not permitted."],
+  ["noncommercial", "You agree not to sell access to this code."],
+];
+
+for (const [rule, phrasing] of VARIANT8) {
+  test(`variant8 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME8_CLEAR = [
+  "You may deploy this software for customers.",
+  "You may host this software for others.",
+  "Hosting this software for others is permitted.",
+  "Deployment for customers is permitted.",
+  "See the deployment guide for customers.",
+  "Commercial hosting of this software is permitted.",
+  "Hosting of this software is not prohibited.",
+  "Hosted deployment is not prohibited.",
+  "No restriction on hosting applies to this software.",
+  "You may offer this software on a hosted basis.",
+  "Offering this software to the public over the internet is permitted.",
+  "You may make this software available to customers.",
+  "You may provide access to this software to customers.",
+  "Companies may use this software.",
+  "Use by companies is permitted.",
+  "Use by enterprises is not prohibited.",
+  "This software is designed for enterprise use.",
+  "Enterprise use is permitted.",
+  "Corporate use is not prohibited.",
+  "No restriction on enterprise use applies.",
+  "This library is built for businesses and companies.",
+  "Use in a business is permitted.",
+  "Commercial deployment of this software is permitted.",
+  "All rights are granted to Northwind Model Labs.",
+  "Northwind Model Labs shall have the right to use this software.",
+  "Selling access to this software is permitted.",
+  "You may sell access to your own hosted service.",
+];
+
+for (const phrasing of FRAME8_CLEAR) {
+  test(`frame8 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
