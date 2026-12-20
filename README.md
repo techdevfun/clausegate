@@ -17,7 +17,9 @@ A new breed of license grants MIT-style rights to everyone except a
 named party, and bans crawling, training, and evaluation on top. The
 package metadata still reads `MIT`, or a `LicenseRef-*` identifier
 that tells your tooling nothing. Anything that trusts the identifier
-reports the dependency as clean. clausegate reads the text.
+reports the dependency as clean. clausegate reads the text. It is
+built for platform and supply-chain engineers who gate dependency
+adoption in CI and need the text checked, not just the identifier.
 
 ## Install from source
 
@@ -93,7 +95,8 @@ summary, and exits with the gate verdict.
 Every finding carries `file:line` and a short verbatim excerpt.
 Patterns are verb frames (a prohibition or exclusion frame plus
 its object: a named party, training/AI/crawl activity, commercial
-use, a field of use), matched per sentence, so a clause wrapped
+use, a field of use, a SaaS or network-availability object),
+matched per sentence, so a clause wrapped
 over four or more lines is still caught and reported at the line
 it starts on. Full verbatim MIT, Apache-2.0 (including the
 patent-termination clause), BSD-2-Clause, GPL-2.0, GPL-3.0,
@@ -111,13 +114,27 @@ compound excluded subjects ("use by employees of X is prohibited",
 "X and its affiliates/subsidiaries are ineligible ..."),
 business/commercial-entity and monetization bans ("business use
 is prohibited", "commercial entities may not use ...", "you may
-not earn revenue from ..."), bare subscription, payment-noun
+not earn revenue from ...", "may not use for financial gain",
+"may not exploit this software commercially"), indirect-use
+exclusions ("may not be used by or on behalf of X", "use on
+behalf of X is prohibited", "no person may use ... on behalf of
+X", "rights under this license do not extend to X", "this
+license is void as to X"), SaaS and network-availability bans
+("offering this software as a SaaS product is prohibited", "you
+may not make this software / its functionality available to
+third parties over a network", "you may not provide access over
+the internet", "making it available as a hosted/managed service
+is prohibited"), standalone data-mining bans, bare subscription,
+payment-noun
 ("production/hosted use requires payment/a fee/a paid plan") and
 deploy-to-production gates, third-party hosted-service and
-rival/competitor bans, and sell/charge bans. Standard
+rival/competitor bans, and sell/charge bans. A benign SaaS or
+network mention ("you may offer it as SaaS", deployment docs) has
+no prohibition frame and stays CLEAR. Standard
 clauses and benign double negations ("nothing in this license
 prohibits/forbids ...", "does not forbid ...", "there is no
-prohibition/ban/restriction on crawling ...", "not confined/
+prohibition/ban/restriction on crawling ...", "training/crawling/
+commercial use is not prohibited", "not confined/
 restricted to academic use") and explicit permissions ("you may build
 products that compete with us") are stripped at clause level, so a bespoke
 restriction sharing a line or paragraph with "AS IS" or warranty

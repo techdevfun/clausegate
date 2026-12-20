@@ -53,7 +53,15 @@ const REFRAIN = String.raw`refrain\w* from`;
 /** Covenant / negated-permit / refrain frame, for object patterns. */
 const SHARED_BAN = String.raw`(?:${COVENANT}|${NEGATED_PERMIT}|${REFRAIN})`;
 /** A capitalized named party, never a generic license subject. */
-const PARTY = String.raw`(?<![\w.])(?!(?:This|The|It|You|Use|Software|Program|Work|Code|License|Licence|Grant|Permission|Licensee|Licensor|Users?|Recipients?|Anyone|Contributors?|Affirmer|Scrapers?|Crawlers?|Bots?|Spiders?|Harvesters?|Commercial|Business|Direct|Only|Permitted|Government|Classroom)\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}(?: and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies))?`;
+const PARTY = String.raw`(?<![\w.])(?!(?:This|The|It|You|Use|Software|Program|Work|Code|License|Licence|Grant|Permission|Licensee|Licensor|Users?|Recipients?|Anyone|Contributors?|Affirmer|Scrapers?|Crawlers?|Bots?|Spiders?|Harvesters?|Commercial|Business|Direct|Only|Permitted|Government|Classroom|Rights?|Offering|Providing|Making|Hosting|Access|Network|Data|Training|Crawling)\b)[A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3}(?: and (?:its|their) (?:affiliates|subsidiaries|parents?|parent companies|affiliated companies))?`;
+/**
+ * Indirect-use preposition (round 6): the standard frame that
+ * blocks a named party acting through a third party, "on behalf
+ * of <Party>", and its benefit twin "for the benefit of <Party>".
+ * Combined with every prohibition frame in the excluded-party
+ * rule; the extracted party is the one after the preposition.
+ */
+const BEHALF = String.raw`(?:on behalf of|for the benefit of)`;
 /** Build a case-insensitive pattern from shared frame fragments. */
 const frame = (source: string): RegExp => new RegExp(source, "i");
 /**
@@ -300,6 +308,76 @@ export const RULES: RuleDef[] = [
       // language ("no warranty is extended to ...") stays CLEAR.
       /\b[Nn]o (?:licen[cs]e|rights|permission|grant) (?:is|are) extended to\s+(?!(?:the|a|an|any|all)\b)[A-Z][\w&.'-]*/,
       /\b(?:licen[cs]e|rights|permission) (?:is|are) not extended to\s+(?!(?:the|a|an|any|all)\b)[A-Z][\w&.'-]*/,
+      // Indirect-use frame (round 6): the named party sits after
+      // "on behalf of" / "for the benefit of", not in the subject
+      // slot, so every prohibition frame is combined with that
+      // object. This is the standard wording that blocks a party
+      // using the software through a third party. The party must
+      // be a capitalized name: "on behalf of the Licensor" and
+      // "for the benefit of all users" stay CLEAR.
+      // "This software may/shall not be used by or on behalf of X."
+      // "You may not use/access/operate this software on behalf
+      // of X." (also through an intermediary, subject frame above)
+      frameCS(
+        String.raw`\b(?:may|shall|must|will|can) not\b[^.]{0,90}\b${BEHALF} ${PARTY}\b`,
+      ),
+      // "Use/access (of this software) on behalf of X is
+      // prohibited/not permitted/not authorized/unlicensed."
+      frameCS(
+        String.raw`\b${BEHALF} ${PARTY} (?:is|would be|shall be|will be) (?:strictly )?(?:prohibited|forbidden|not permitted|not allowed|not authori[sz]ed|unauthori[sz]ed|unlicen[cs]ed|not licen[cs]ed|banned)\b`,
+      ),
+      // "No person/party/entity may use this software on behalf
+      // of X." / "No one shall access the code on behalf of X."
+      frameCS(
+        String.raw`\b[Nn]o (?:person|party|entity|one|organization|organisation|company|user) (?:may|shall|must|will|can) (?:use|access|copy|distribute|operate|run|exercise)\b[^.]{0,80}\b${BEHALF} ${PARTY}\b`,
+      ),
+      // Covenant / negated-permit / refrain x on-behalf object:
+      // "You agree not to use this software on behalf of X.",
+      // "This license does not permit use on behalf of X.",
+      // "Nothing herein allows access on behalf of X."
+      frameCS(String.raw`\b${SHARED_BAN}\b[^.]{0,90}\b${BEHALF} ${PARTY}\b`),
+      // Prohibition predicate first: "It is prohibited to use
+      // this software on behalf of X." / "not licensed for use
+      // by or on behalf of X" / "no rights are granted for use
+      // on behalf of X".
+      frameCS(
+        String.raw`\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|not licen[cs]ed|banned)\b[^.]{0,80}\b${BEHALF} ${PARTY}\b`,
+      ),
+      frameCS(
+        String.raw`\bnot (?:licen[cs]ed|authori[sz]ed|permitted|allowed) for use (?:by or |by )?${BEHALF} ${PARTY}\b`,
+      ),
+      frameCS(
+        String.raw`\bnot (?:licen[cs]ed|authori[sz]ed|permitted|allowed) for use by ${PARTY}\b`,
+      ),
+      // Rights-subject negated-extend frame (round 6): the
+      // subject is the rights/grant itself, not the license.
+      // "Rights under this license do/shall not extend to X."
+      // "The rights granted herein do not extend to X."
+      // "The grant herein does not apply to X." A trademark
+      // object ("rights do not extend to the use of ...") has
+      // no capitalized party and stays CLEAR.
+      frameCS(
+        String.raw`\b(?:[Tt]he )?(?:rights?|grant|licen[cs]e|permission)(?: granted)?(?: herein| under this (?:licen[cs]e|agreement|grant)| granted (?:herein|under this (?:licen[cs]e|agreement)))? (?:do|does|shall|will) not (?:extend|apply) to ${PARTY}\b`,
+      ),
+      frameCS(
+        String.raw`\b(?:[Tt]he )?(?:rights?|grant|licen[cs]e|permission)(?: granted)?(?: herein| under this (?:licen[cs]e|agreement|grant)| granted (?:herein|under this (?:licen[cs]e|agreement)))? (?:do|does|shall|will) not cover ${PARTY}\b`,
+      ),
+      // "No rights herein/under this license extend to X."
+      frameCS(
+        String.raw`\b[Nn]o rights?(?: herein| under this (?:licen[cs]e|agreement))? (?:extend|apply) to ${PARTY}\b`,
+      ),
+      // Void-as-to frame (round 6 MED): "This license is void
+      // as to X." / "The grant shall be null and void with
+      // respect to X." / "void in respect of X" / "void as
+      // against X". The capitalized party keeps warranty and
+      // severability language ("void in any jurisdiction")
+      // CLEAR.
+      frameCS(
+        String.raw`\b(?:null and )?void (?:as to|with respect to|in respect of|as against) ${PARTY}\b`,
+      ),
+      frameCS(
+        String.raw`\b(?:[Tt]his|[Tt]he) (?:licen[cs]e|grant|permission|agreement) (?:is|shall be|will be|becomes|shall become) (?:null and )?void for ${PARTY}\b`,
+      ),
     ],
   },
   {
@@ -376,6 +454,18 @@ export const RULES: RuleDef[] = [
       /\bno part of\b[^.]{0,60}\b(?:used|included|incorporated)\b[^.]{0,40}\b(?:training data|training datasets?|training|machine learning|AI)\b/i,
       /\bnot be used as training data\b/i,
       /\bused as training data\b[^.]{0,40}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed)\b/i,
+      // Standalone data-mining object (round 6 MED): the ban
+      // names data mining without the "text and" prefix. Both
+      // word orders plus the shared covenant/negated-permit
+      // frame. A benign mention ("a data mining library",
+      // "data mining is not prohibited") has no ban frame or
+      // is stripped as a double negation.
+      // "Data mining of this repository is prohibited."
+      // "You may not data mine this repository."
+      /\bdata[ -]mining\b[^.]{0,60}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|banned)\b/i,
+      /\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)\b[^.]{0,60}\bdata[ -]?min\w*\b/i,
+      /\b(?:may|shall|must|will) not data[ -]?mine\b/i,
+      frame(String.raw`\b${SHARED_BAN}\b[^.]{0,80}\bdata[ -]?min\w*\b`),
     ],
   },
   {
@@ -578,9 +668,9 @@ export const RULES: RuleDef[] = [
       // For-profit / revenue frame, both word orders.
       /\b(use|using|exploitation)\b[^.]{0,50}\bfor profit\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
       /\bfor-?profit use\b[^.]{0,60}\b(prohibited|not permitted|forbidden|not allowed|requires)\b/i,
-      /\b(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)\b[^.]{0,70}\b(for profit|revenue[ -]?generating|monetary gain)\b/i,
+      /\b(prohibit\w*|forbid\w*|not permitted|not allowed|may not|must not|shall not)\b[^.]{0,70}\b(for profit|revenue[ -]?generating|monetary gain|financial gain)\b/i,
       /\brevenue[ -]?generating\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
-      /\b(for profit|monetary gain|commercial gain)\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
+      /\b(for profit|monetary gain|commercial gain|financial gain)\b[^.]{0,50}\b(prohibited|not permitted|forbidden|not allowed)\b/i,
       // Paid-license-required frame, both word orders: the license
       // noun is the subject ("a commercial/paid license is
       // required for production/commercial use") or the use is
@@ -593,7 +683,7 @@ export const RULES: RuleDef[] = [
       // does not permit/allow/authorize commercial use.",
       // "Nothing herein permits commercial exploitation."
       frame(
-        String.raw`\b${SHARED_BAN}\b[^.]{0,90}\b(?:commercial(?:ly| use| purposes?| exploitation| products?| settings?| contexts?| environments?| applications?| deployment)?|for profit|revenue[ -]?generating|monetary gain)\b`,
+        String.raw`\b${SHARED_BAN}\b[^.]{0,90}\b(?:commercial(?:ly| use| purposes?| exploitation| products?| settings?| contexts?| environments?| applications?| deployment)?|for profit|revenue[ -]?generating|monetary gain|financial gain|exploit\w* [^.]{0,40} commercially|commercially exploit\w*)\b`,
       ),
       // Commercial-object frame (round 4): the commercial noun
       // is a product/setting/context, not only "use/purposes".
@@ -669,6 +759,21 @@ export const RULES: RuleDef[] = [
       // software at work." / "Use at work is prohibited."
       /\b(?:may|shall|must|will) not use\b[^.]{0,50}\bat work\b/i,
       /\buse (?:of [^.]{0,40}? )?at work (?:is )?(?:strictly )?(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      // Financial-gain object (round 6 MED): the same gain frame
+      // as monetary/commercial gain, written with "financial".
+      // "You may not use this software for financial gain." /
+      // "Use for financial gain is prohibited."
+      /\b(?:may|shall|must|will) not use\b[^.]{0,60}\bfor (?:financial|monetary|commercial) gain\b/i,
+      /\buse for (?:financial|monetary|commercial) gain\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      // Exploit-commercially frame (round 6 MED): the verb form
+      // of the commercial-exploitation noun frame, both orders.
+      // "You may not exploit this software commercially." /
+      // "Commercially exploiting this software is prohibited." /
+      // "Exploiting the code commercially is forbidden."
+      /\b(?:may|shall|must|will) not exploit\b[^.]{0,60}\bcommercially\b/i,
+      /\bcommercially exploiting\b[^.]{0,70}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\bexploiting\b[^.]{0,60}\bcommercially\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:prohibit\w*|forbid\w*|not permitted|not allowed)\b[^.]{0,60}\b(?:exploit\w* [^.]{0,40} commercially|commercially exploit\w*)\b/i,
     ],
   },
   {
@@ -830,6 +935,51 @@ export const RULES: RuleDef[] = [
       // visibility without a run right is source-available.
       /\b(?:may|can) (?:read|view|inspect|study)\b[^.]{0,80}\bbut (?:may|shall|must|will) not (?:run|execute|deploy|use|operate)\b/i,
       /\bread[ -]?only access\b[^.]{0,60}\b(?:execution|running|deployment) (?:is )?(?:prohibit\w*|not permitted|not allowed|forbidden)\b/i,
+      // SaaS object frame (round 6): the hosted-service ban
+      // written with the SaaS noun instead of "hosted service".
+      // A prohibition frame is required, so a benign SaaS
+      // mention ("you may offer it as SaaS", deployment docs,
+      // "designed for SaaS applications") stays CLEAR, and
+      // "SaaS use is not prohibited" is stripped as a double
+      // negation before patterns run.
+      // "You may not offer/use this software as a SaaS
+      // product/offering/service." / "Offering this software
+      // as a SaaS product is prohibited." / "Use of this
+      // software as part of a SaaS offering is prohibited." /
+      // "Use of this software to provide a SaaS service is
+      // prohibited." / "SaaS use is prohibited."
+      /\b(?:may|shall|must|will) not (?:offer|provide|use|operate|run|host|deploy|make available|sell)\b[^.]{0,80}\bas (?:a |an |part of an? )?(?:SaaS|software[ -]as[ -]a[ -]service)\b/i,
+      /\b(?:offering|providing|using|use|hosting|operating|operation|making available)\b[^.]{0,90}\b(?:SaaS|software[ -]as[ -]a[ -]service)\b[^.]{0,60}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|not authori[sz]ed|banned)\b/i,
+      /\b(?:SaaS|software[ -]as[ -]a[ -]service) (?:use|offering|product|service|deployment|access)(?: of [^.]{0,40}?)? (?:is|are) (?:strictly )?(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:prohibit\w*|forbid\w*|not permitted|not allowed)\b[^.]{0,80}\b(?:SaaS|software[ -]as[ -]a[ -]service)\b/i,
+      frame(
+        String.raw`\b${SHARED_BAN}\b[^.]{0,90}\b(?:SaaS|software[ -]as[ -]a[ -]service)\b`,
+      ),
+      // Network-availability frame (round 6, the SSPL shape):
+      // "You may not make this software / the functionality of
+      // this software available (to third parties) over a
+      // network." / "Making this software available over a
+      // network is prohibited." / "You may not provide access
+      // to this software over the internet." / "Providing
+      // this software as a service over a network is
+      // prohibited." / "offer the functionality to third
+      // parties" / "make available as a hosted/managed
+      // service". A permission ("you may provide access over
+      // the internet") has no ban frame and stays CLEAR.
+      /\b(?:may|shall|must|will) not make\b[^.]{0,90}\bavailable\b[^.]{0,80}\b(?:over (?:a|the) (?:network|internet)|to third parties)\b/i,
+      /\bnot be made available\b[^.]{0,60}\b(?:over (?:a|the) (?:network|internet)|to third parties|as an? (?:hosted|managed|cloud) service)\b/i,
+      /\bmaking\b[^.]{0,90}\bavailable\b[^.]{0,80}\b(?:over (?:a|the) (?:network|internet)|to third parties|as an? (?:hosted|managed|cloud) service)\b[^.]{0,60}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\bavailable (?:to third parties )?over (?:a|the) (?:network|internet)\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:may|shall|must|will) not (?:provide|offer|grant|give) access\b[^.]{0,70}\b(?:over|via|through) (?:a|the) (?:network|internet|web)\b/i,
+      /\b(?:providing|offering|granting) access\b[^.]{0,70}\b(?:over|via|through) (?:a|the) (?:network|internet|web)\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:offering|providing|hosting)\b[^.]{0,90}\bas an? (?:hosted |managed |cloud )?service\b[^.]{0,60}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:may|shall|must|will) not (?:offer|provide|make available)\b[^.]{0,80}\b(?:functionality|features?)\b[^.]{0,60}\bto third parties\b/i,
+      /\b(?:offering|providing)\b[^.]{0,80}\b(?:functionality|features?)\b[^.]{0,60}\bto third parties\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\buse\b[^.]{0,60}\bover (?:a|the) (?:network|internet)\b[^.]{0,50}\b(?:prohibit\w*|forbid\w*|not permitted|not allowed|banned)\b/i,
+      /\b(?:may|shall|must|will) not use\b[^.]{0,70}\bover (?:a|the) (?:network|internet)\b/i,
+      frame(
+        String.raw`\b${SHARED_BAN}\b[^.]{0,90}\b(?:available (?:to third parties )?over (?:a|the) (?:network|internet)|access\b[^.]{0,50}\b(?:over|via|through) (?:a|the) (?:network|internet)|as an? (?:hosted|managed) service|(?:functionality|features?)\b[^.]{0,60}\bto third parties)\b`,
+      ),
     ],
   },
   {
@@ -1013,7 +1163,25 @@ export const STANDARD_CLAUSE_STRIPS: RegExp[] = [
   // Strip to the clause end; a but/however contrast keeps a
   // real ban after the permission scannable.
   /\bthere is no (?:prohibition|ban|restriction|limitation|bar) on\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
-  /\bno (?:prohibition|ban|restriction|limitation) on (?:crawling|scraping|training|commercial|business|competing|production|hosted|automated)\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
+  /\bno (?:prohibition|ban|restriction|limitation) on (?:crawling|scraping|training|commercial|business|competing|production|hosted|automated|saas|software-as-a-service|network|data[ -]mining)\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
+  // Subject-form double negation (round 6 MED): "<activity> is
+  // not prohibited/forbidden/banned/restricted" is a
+  // permission, whatever the activity subject is. "Training
+  // models on this software is not prohibited." / "Crawling
+  // this repository is not prohibited." / "Commercial use is
+  // not prohibited." The head span is tempered so it cannot
+  // swallow an earlier real ban in the same sentence ("training
+  // is prohibited and crawling is not prohibited" strips only
+  // the second clause), and the tail stops at but/however/
+  // except/other-than so a real ban or a named-party exception
+  // after the permission still flags. Note the asymmetry:
+  // "is not permitted/allowed/authorized" is a ban and is
+  // never stripped.
+  /(?:^|[.;,]\s+|\b(?:and|but)\s+)(?:(?!\bbut\b|\bhowever\b|\b(?:prohibited|forbidden|banned|not)\b)[^.;]){1,100}?\b(?:is|are|was|were) not (?:prohibited|forbidden|banned|restricted)\b(?:(?!\bbut\b|\bhowever\b|\bexcept\b|\bother than\b|\band\b)[^.;,])*/gi,
+  /\b(?:shall|will|may) not be (?:prohibited|forbidden|banned)\b(?:(?!\bbut\b|\bhowever\b|\bexcept\b|\bother than\b|\band\b)[^.;,])*/gi,
+  // "This license is not void as to X" affirms the grant; only
+  // the affirmative void-as-to frame is an exclusion.
+  /\bnot (?:be )?void\b(?:(?!\bbut\b|\bhowever\b|\bexcept\b)[^.;,])*/gi,
   /\b(?:imposes|places|contains) no (?:prohibition|ban|restriction|limitation) on\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
   /\bno (?:prohibition|ban|restriction|limitation) is (?:placed|imposed) on\b(?:(?!\bbut\b|\bhowever\b)[^.;])*/gi,
   // Explicit permission to compete is not a no-competing-use

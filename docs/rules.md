@@ -82,7 +82,20 @@ not permitted", "employees of X are not licensed to use ...");
 the extracted party is always the original name X. Bare list
 frames ("the following may not use this software: X"), "no
 licence is extended to X", and "X is not within the scope of this
-license" are the same exclusion in other words. A competitor
+license" are the same exclusion in other words. The indirect-use
+frame names the party after a preposition instead of in the
+subject slot: "may/shall not be used by or on behalf of X", "use/
+access on behalf of X is prohibited/not permitted", "no person/
+party may use ... on behalf of X", "for the benefit of X", the
+covenant and negated-permit forms of the same, and "X may not use
+this software through a third party"; the extracted party is the
+one after the preposition, even when another name is the subject.
+The rights-subject form ("rights under this license do/shall not
+extend to X", "the rights granted herein do not extend/cover X",
+"no rights herein extend to X") and the void form ("this license
+is void as to X", "shall be void with respect to X", "null and
+void in respect of X") are the same exclusion; "is not void as
+to X" affirms the grant and stays CLEAR. A competitor
 class is not a named party: "direct competitors may not use this
 software" flags `no-competing-use` REVIEW, not `excluded-party`.
 The prohibition frame is shared across every rule instead of
@@ -104,7 +117,10 @@ class bans, "only within your organization", and "internal
 business purposes only"; noncommercial frames cover commercial
 exploitation, business use/purposes bans, commercial entities/
 users/organizations as banned subject, monetization and
-earn/generate-revenue/profit bans, use in a commercial product/
+earn/generate-revenue/profit bans, financial-gain bans ("may not
+use for financial gain") and the exploit-commercially verb form
+("may not exploit this software commercially", "commercially
+exploiting this software is prohibited"), use in a commercial product/
 setting/context, sell/charge-a-fee bans (charging for support or
 warranty stays CLEAR), for-profit/revenue use, companies-must-pay
 and at-work gates, and a license or bare subscription being
@@ -113,13 +129,29 @@ source-available frames cover the bare subscription gate, the
 payment-noun gate in either order ("use in production requires
 payment", "production use requires a fee", "hosted use requires
 a paid plan/paid subscription", "payment is required for hosted
-use"), offer/hosting to third parties as a service, revenue-
+use"), offer/hosting to third parties as a service, the SaaS
+object in either order ("you may not offer/use this software as
+a SaaS product/offering/service", "offering this software as a
+SaaS product is prohibited", "use as part of a SaaS offering is
+prohibited", "software-as-a-service use is prohibited") and the
+network-availability object ("you may not make this software or
+its functionality available to third parties over a network",
+"making it available over a network / as a hosted or managed
+service is prohibited", "you may not provide access over the
+internet", "providing it as a service over a network is
+prohibited", "offer the functionality to third parties"), which
+require a prohibition frame, so a benign SaaS mention ("you may
+offer it as SaaS", deployment documentation) stays CLEAR;
+revenue-
 threshold and user-cap paid gates, read-but-not-run terms, and
 deploy/deployment-to-production bans; competing frames cover the
 rival object in either order ("developing a rival product is
 prohibited"), the competitor subject, and substitute-product
 bans; crawl frames cover automated querying and index/mirror
-verb bans; a text-and-data-mining or AI-training rights reservation
+verb bans; standalone data-mining bans ("data mining of this
+repository is prohibited", "you may not data mine this
+repository") flag under `ai-training-ban` next to text-and-data-
+mining; a text-and-data-mining or AI-training rights reservation
 ("all rights ... are expressly reserved", "TDM opt-out") flags
 as an AI restriction, as do plain "training on this code is not
 allowed" and "no part of this software may be used as training
@@ -134,7 +166,11 @@ Standard clauses ("AS IS", without warranty, patent termination,
 trademark and patent-portfolio carve-outs) and benign double
 negations ("nothing in this license prohibits/forbids ...",
 "does not forbid ...", "there is no prohibition/ban/restriction
-on crawling/training/commercial use", "nothing herein shall be
+on crawling/training/commercial use/SaaS/data mining", "<activity>
+is not prohibited/forbidden/banned" ("training models on this
+software is not prohibited", "crawling this repository is not
+prohibited", "commercial use is not prohibited"; a real ban or a
+named-party exception after but/except still flags), "nothing herein shall be
 construed to prohibit ...", "nothing stops you from offering a
 competing service", "not confined/restricted/limited to academic
 use") and explicit

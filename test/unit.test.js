@@ -1845,3 +1845,289 @@ test("frame5 clear: noun double negation stops at a real ban", () => {
     ),
   );
 });
+
+// Round 6: excluded on-behalf-of / rights-extend / void frames,
+// SaaS and network-availability source-available frames, and the
+// MED financial-gain / exploit-commercially / data-mining objects.
+const FRAME6_CASES = [
+  [
+    "excluded-party",
+    "This software may not be used by or on behalf of Northwind Model Labs.",
+  ],
+  ["excluded-party", "Use on behalf of Northwind Model Labs is prohibited."],
+  [
+    "excluded-party",
+    "No person may use this software on behalf of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Rights under this license do not extend to Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "The rights granted herein do not extend to Globex Corporation.",
+  ],
+  ["excluded-party", "This license is void as to Northwind Model Labs."],
+  [
+    "excluded-party",
+    "This license shall be void with respect to Northwind Model Labs.",
+  ],
+  [
+    "source-available",
+    "Offering this software as a SaaS product is prohibited.",
+  ],
+  ["source-available", "You may not offer this software as a SaaS offering."],
+  [
+    "source-available",
+    "Use of this software as part of a SaaS offering is prohibited.",
+  ],
+  [
+    "source-available",
+    "Use of this software to provide a SaaS service is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not make this software available over a network.",
+  ],
+  [
+    "source-available",
+    "You may not make the functionality of this software available to third parties over a network.",
+  ],
+  [
+    "source-available",
+    "Providing this software as a service over a network is prohibited.",
+  ],
+  [
+    "source-available",
+    "You may not provide access to this software over the internet.",
+  ],
+  ["noncommercial", "You may not use this software for financial gain."],
+  ["noncommercial", "You may not exploit this software commercially."],
+  ["noncommercial", "Commercially exploiting this software is prohibited."],
+  ["ai-training-ban", "Data mining of this repository is prohibited."],
+  ["ai-training-ban", "Data-mining this repository is prohibited."],
+  ["ai-training-ban", "You may not data mine this repository."],
+];
+
+for (const [rule, phrasing] of FRAME6_CASES) {
+  test(`frame6 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+test("frame6 party extraction takes the on-behalf-of party", () => {
+  const partyOf = (text) =>
+    scanLicenseText("LICENSE", text).find((f) => f.rule === "excluded-party")
+      ?.party;
+  assert.equal(
+    partyOf(
+      "This software may not be used by or on behalf of Northwind Model Labs.",
+    ),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf(
+      "Globex Corporation may not use this software on behalf of Northwind Model Labs.",
+    ),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("Rights under this license do not extend to Northwind Model Labs."),
+    "Northwind Model Labs",
+  );
+  assert.equal(
+    partyOf("This license is void as to Globex Corporation."),
+    "Globex Corporation",
+  );
+  assert.equal(
+    partyOf("Use for the benefit of Globex Corporation is forbidden."),
+    "Globex Corporation",
+  );
+});
+
+// Independently worded variants of each round-6 family.
+const VARIANT6 = [
+  [
+    "excluded-party",
+    "This code shall not be accessed on behalf of Globex Corporation.",
+  ],
+  [
+    "excluded-party",
+    "Access on behalf of Globex Corporation is not permitted.",
+  ],
+  [
+    "excluded-party",
+    "No party may operate this software for the benefit of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "You agree not to use this software on behalf of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "This license does not permit use on behalf of Globex Corporation.",
+  ],
+  [
+    "excluded-party",
+    "Nothing herein allows access on behalf of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Globex Corporation may not use this software on behalf of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Northwind Model Labs may not use this software through a third party.",
+  ],
+  [
+    "excluded-party",
+    "It is prohibited to run this software on behalf of Globex Corporation.",
+  ],
+  [
+    "excluded-party",
+    "This software is not licensed for use by or on behalf of Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "The grant herein shall not extend to Globex Corporation.",
+  ],
+  [
+    "excluded-party",
+    "No rights under this license extend to Northwind Model Labs.",
+  ],
+  [
+    "excluded-party",
+    "Rights granted under this license do not cover Globex Corporation.",
+  ],
+  ["excluded-party", "The license is null and void as to Globex Corporation."],
+  [
+    "excluded-party",
+    "This grant shall be void in respect of Northwind Model Labs.",
+  ],
+  ["excluded-party", "Use for the benefit of Globex Corporation is forbidden."],
+  [
+    "source-available",
+    "You shall not use this library as a software-as-a-service offering.",
+  ],
+  [
+    "source-available",
+    "Providing this software as a SaaS service is not permitted.",
+  ],
+  ["source-available", "Software-as-a-service use of this code is prohibited."],
+  [
+    "source-available",
+    "You agree not to offer this software as a SaaS product.",
+  ],
+  [
+    "source-available",
+    "This license does not permit offering this software as a SaaS service.",
+  ],
+  [
+    "source-available",
+    "Making the functionality of this software available to third parties is prohibited.",
+  ],
+  [
+    "source-available",
+    "This software must not be made available over the internet.",
+  ],
+  [
+    "source-available",
+    "You shall not provide access to this library via a network.",
+  ],
+  [
+    "source-available",
+    "Providing access to this software through the internet is forbidden.",
+  ],
+  [
+    "source-available",
+    "Offering this software as a hosted service is prohibited.",
+  ],
+  [
+    "source-available",
+    "Making this software available as a managed service is not permitted.",
+  ],
+  [
+    "source-available",
+    "You may not offer the functionality of this software to third parties.",
+  ],
+  ["source-available", "Use of this software over a network is prohibited."],
+  [
+    "source-available",
+    "You agree not to make this software available over a network.",
+  ],
+  [
+    "source-available",
+    "Hosting this software as a managed service is prohibited.",
+  ],
+  ["noncommercial", "Use of this software for financial gain is prohibited."],
+  ["noncommercial", "You shall not use this code for financial gain."],
+  ["noncommercial", "This license does not permit use for financial gain."],
+  ["noncommercial", "You must not exploit this library commercially."],
+  ["noncommercial", "Exploiting this software commercially is forbidden."],
+  ["noncommercial", "You agree not to exploit this software commercially."],
+  ["ai-training-ban", "Data mining this archive is not permitted."],
+  ["ai-training-ban", "You shall not data-mine this dataset."],
+  [
+    "ai-training-ban",
+    "It is prohibited to engage in data mining of this repository.",
+  ],
+  ["ai-training-ban", "You agree not to data mine this repository."],
+  ["ai-training-ban", "This license does not permit data mining of the code."],
+  ["ai-training-ban", "Nothing herein permits data-mining of this software."],
+];
+
+for (const [rule, phrasing] of VARIANT6) {
+  test(`variant6 ${rule}: ${phrasing.slice(0, 52)}`, () => {
+    assert.ok(rules(phrasing).includes(rule), phrasing);
+  });
+}
+
+const FRAME6_CLEAR = [
+  "You may offer this software as a SaaS product.",
+  "This software can be deployed as a SaaS offering.",
+  "See the SaaS deployment guide for configuration.",
+  "You may provide access to this software over the internet.",
+  "Making this software available over a network is permitted.",
+  "Training models on this software is not prohibited.",
+  "Crawling this repository is not forbidden.",
+  "Commercial use is not banned under this license.",
+  "Data mining is not prohibited.",
+  "Use for financial gain is not prohibited.",
+  "There is no restriction on SaaS offerings.",
+  "No prohibition on data mining applies to this repository.",
+  "This software may be used by or on behalf of Northwind Model Labs.",
+  "Rights under this license extend to Northwind Model Labs.",
+  "This license is not void as to Northwind Model Labs.",
+  "You may exploit this software commercially.",
+  "On behalf of the Licensor, you may use this software.",
+  "SaaS use is not prohibited.",
+];
+
+for (const phrasing of FRAME6_CLEAR) {
+  test(`frame6 clear: ${phrasing.slice(0, 52)}`, () => {
+    assert.deepEqual(rules(phrasing), [], phrasing);
+  });
+}
+
+test("frame6 clear: is-not-prohibited stops at a real ban or exception", () => {
+  assert.ok(
+    rules(
+      "Commercial use is not prohibited, but training models on this code is prohibited.",
+    ).includes("ai-training-ban"),
+  );
+  assert.ok(
+    rules("Use is not prohibited except for Northwind Model Labs.").includes(
+      "excluded-party",
+    ),
+  );
+  assert.ok(
+    rules(
+      "Training models is prohibited and crawling is not prohibited.",
+    ).includes("ai-training-ban"),
+  );
+  assert.ok(
+    rules("You may not train models, and crawling is not prohibited.").includes(
+      "ai-training-ban",
+    ),
+  );
+});

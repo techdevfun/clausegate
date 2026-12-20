@@ -102,6 +102,26 @@ const GENERIC_SUBJECTS = new Set([
 function extractParty(line: string): string | undefined {
   const name = String.raw`"?([A-Z][\w&.'-]*(?: [A-Z][\w&.'-]*){0,3})`;
   const patterns = [
+    // Indirect-use frame: "may not be used by or on behalf of
+    // Northwind ...", "use on behalf of Northwind is
+    // prohibited", "no person may use ... for the benefit of
+    // Northwind". The party after the preposition is the
+    // excluded one, even when another name is the subject
+    // ("Globex may not use on behalf of Northwind").
+    new RegExp(String.raw`\b(?:on behalf of|for the benefit of)\s+` + name),
+    // Void-as-to frame: "this license is void as to Northwind",
+    // "shall be void with respect to Northwind".
+    new RegExp(
+      String.raw`\bvoid (?:as to|with respect to|in respect of|as against|for)\s+` +
+        name,
+    ),
+    // Rights-subject negated-extend/cover: "rights under this
+    // license do not extend to Northwind", "the rights granted
+    // herein do not cover Northwind".
+    new RegExp(
+      String.raw`\b(?:[Rr]ights?|[Gg]rant|[Ll]icen[cs]e|[Pp]ermission)\b[^.]{0,60}\bnot (?:extend to|apply to|cover)\s+` +
+        name,
+    ),
     new RegExp(
       String.raw`(?:[Ee]xcluded|[Pp]rohibited|[Dd]enied) [Pp]art(?:y|ies)\s*(?:is|are|:|-)?\s*` +
         name,
